@@ -21,34 +21,49 @@ interface AgeBand {
       <p class="muted">Estimated figures from simulated data. Realized profit appears once Amazon sync is live.</p>
     </header>
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-    <section class="tiles">
-      <div class="tile"><span class="tile-label">Active SKUs</span><span class="tile-value">{{ m().skus }}</span></div>
-      <div class="tile"><span class="tile-label">Available units</span><span class="tile-value">{{ m().units }}</span></div>
-      <div class="tile"><span class="tile-label">Capital invested</span><span class="tile-value">{{ m().capital | cents }}</span></div>
-      <div class="tile"><span class="tile-label">Est. inventory value</span><span class="tile-value">{{ m().value | cents }}</span></div>
-      <div class="tile"><span class="tile-label">Est. potential profit</span><span class="tile-value">{{ m().profit | cents }}</span></div>
-      <div class="tile warn"><span class="tile-label">Below break-even</span><span class="tile-value">{{ m().belowBreakEven }}</span></div>
-      <a class="tile warn" routerLink="/inventory"><span class="tile-label">Missing costs</span><span class="tile-value">{{ m().missingCost }}</span></a>
-      <a class="tile accent" routerLink="/removal-review"><span class="tile-label">Removal reviews waiting</span><span class="tile-value">{{ pendingRemovals() }}</span></a>
+    <section class="tiles" aria-label="Inventory and capital summary">
+      <article class="tile"><h2 class="tile-label">Active SKUs</h2><p class="tile-value">{{ m().skus }}</p></article>
+      <article class="tile"><h2 class="tile-label">Available units</h2><p class="tile-value">{{ m().units }}</p></article>
+      <article class="tile"><h2 class="tile-label">Capital invested</h2><p class="tile-value">{{ m().capital | cents }}</p></article>
+      <article class="tile"><h2 class="tile-label">Est. inventory value</h2><p class="tile-value">{{ m().value | cents }}</p></article>
+      <article class="tile"><h2 class="tile-label">Est. potential profit</h2><p class="tile-value">{{ m().profit | cents }}</p></article>
+      <article class="tile warn">
+        <div class="tile-head"><h2 class="tile-label">Below break-even</h2><mat-icon aria-hidden="true">warning</mat-icon></div>
+        <p class="tile-value">{{ m().belowBreakEven }}</p>
+      </article>
+      <a class="tile warn" routerLink="/inventory">
+        <div class="tile-head"><h2 class="tile-label">Missing costs</h2><mat-icon aria-hidden="true">help</mat-icon></div>
+        <p class="tile-value">{{ m().missingCost }}</p>
+      </a>
+      <a class="tile accent" routerLink="/removal-review">
+        <div class="tile-head"><h2 class="tile-label">Removal reviews waiting</h2><mat-icon aria-hidden="true">arrow_forward</mat-icon></div>
+        <p class="tile-value">{{ pendingRemovals() }}</p>
+      </a>
     </section>
 
-    <section class="panel">
-      <h2>Inventory by age</h2>
-      <p class="muted small">Units and capital tied up, by days since the stock became available.</p>
-      <table class="bars">
-        <caption class="sr-only">Units and capital tied up by inventory age</caption>
-        <thead><tr><th scope="col">Age</th><th scope="col" class="bar-cell"><span class="sr-only">Share of capital</span></th><th scope="col">Units</th><th scope="col">Capital</th></tr></thead>
-        <tbody>
-          @for (b of bands(); track b.label) {
-            <tr>
-              <th scope="row">{{ b.label }}</th>
-              <td class="bar-cell" aria-hidden="true"><span class="bar-track"><span class="bar-fill" [style.width.%]="b.capital / maxCapital() * 100"></span></span></td>
-              <td>{{ b.units }}</td>
-              <td>{{ b.capital | cents }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <section class="panel" aria-labelledby="age-heading">
+      <div class="panel-head">
+        <h2 id="age-heading">Inventory by age</h2>
+        <span class="muted small">{{ m().units }} units · {{ m().capital | cents }}</span>
+      </div>
+      <div class="table-scroll">
+        <table class="bars">
+          <caption class="sr-only">Units and capital tied up by days since the stock became available</caption>
+          <thead>
+            <tr><th scope="col">Age</th><th scope="col" class="bar-cell">Share</th><th scope="col" class="num">Units</th><th scope="col" class="num">Cost</th></tr>
+          </thead>
+          <tbody>
+            @for (b of bands(); track b.label) {
+              <tr>
+                <th scope="row">{{ b.label }}</th>
+                <td class="bar-cell"><span class="bar-track" aria-hidden="true"><span class="bar-fill" [style.width.%]="b.capital / maxCapital() * 100"></span></span><span class="sr-only">{{ share(b.capital) }}% of capital</span></td>
+                <td class="num">{{ b.units }}</td>
+                <td class="num">{{ b.capital | cents }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
   `,
 })
@@ -94,6 +109,11 @@ export class DashboardPage implements OnInit {
     return bands;
   });
   protected readonly maxCapital = computed(() => Math.max(1, ...this.bands().map((b) => b.capital)));
+
+  protected share(capital: number): number {
+    const total = this.m().capital;
+    return total > 0 ? Math.round((capital / total) * 100) : 0;
+  }
 
   async ngOnInit(): Promise<void> {
     try {
