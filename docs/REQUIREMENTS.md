@@ -28,6 +28,7 @@ Maximize profit and turnover, protect capital during the protection period (defa
 | --- | --- |
 | 2026-12-04 | **Removal review.** SKUs with no sale within a configurable window (default 180 days; counted from the last sale, or from the available date if never sold) are shown in a Removal Review queue. **Nothing is removed automatically.** Each item has Approve and Deny buttons (bulk too). Guardrail 16: never create a removal order or delete a listing without the owner's per-item approval. |
 | 2026-12-04 | Each removal item has a required **removal type**: *Dispose* or *Return to me*, changeable per item or in bulk before approving, with the estimated fee for each shown side by side. |
+| 2026-12-04 | **Hands-off repricing.** Repricing must run on its own without the owner opening the website. In autonomous mode the server runs on a schedule (pg_cron calling protected `/jobs/*` endpoints) plus Amazon price-change notifications, and changes prices within the rules and floors with no per-change click. The website is only for one-time setup, exceptions (missing costs, items that hit a floor) and removal approvals, which stay manual (guardrail 16). Turning autonomous mode on is a one-time, owner-only switch (guardrail 7); the emergency stop turns it off. The daily email report (§17) is how the owner sees what changed. |
 | 2026-12-04 | The default removal type is **Dispose** (changeable in Settings). |
 
 ## Open questions (owner)
