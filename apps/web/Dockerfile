@@ -3,7 +3,7 @@
 #   docker build -f apps/web/Dockerfile -t repricer-web .
 # The image holds no environment values: mount or generate /srv/config.json at
 # run time (public values only), e.g. with SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY packages/core/package.json packages/core/
