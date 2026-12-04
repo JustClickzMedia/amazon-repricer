@@ -5,15 +5,15 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { DomSanitizer, type SafeUrl } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 
 /** Two-step verification is required for every account (owner/admin standard). */
 @Component({
   selector: 'app-two-step',
-  imports: [FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [RouterLink, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
   template: `
-    <div class="auth-page">
+    <main id="main-content" class="auth-page">
       <mat-card class="auth-card">
         @if (auth.mfa() === 'needs_enrollment') {
           <h1>Set up two-step sign-in</h1>
@@ -37,8 +37,9 @@ import { AuthService } from '../core/auth.service';
           <button mat-flat-button type="submit" [disabled]="busy() || code.length !== 6">Verify</button>
           <button mat-button type="button" (click)="auth.signOut()">Use a different account</button>
         </form>
+        <p class="auth-footer"><a routerLink="/accessibility">Accessibility</a></p>
       </mat-card>
-    </div>
+    </main>
   `,
 })
 export class TwoStepPage implements OnInit {

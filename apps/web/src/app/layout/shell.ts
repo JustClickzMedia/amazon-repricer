@@ -1,5 +1,6 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
+import { MatDialog, type MatDialogRef } from '@angular/material/dialog';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,6 +16,7 @@ import { DataService } from '../core/data.service';
 import { LabelPipe } from '../core/format';
 import { NAV_ITEMS } from '../core/nav';
 import { ThemeService } from '../core/theme.service';
+import { IdleWarningDialog } from './idle-warning-dialog';
 
 @Component({
   selector: 'app-shell',
@@ -29,17 +31,20 @@ import { ThemeService } from '../core/theme.service';
           <mat-icon>storefront</mat-icon>
           <span>Repricer</span>
         </div>
+        <nav aria-label="Main">
         <mat-nav-list>
           @for (item of navItems; track item.path) {
-            <a mat-list-item [routerLink]="item.path" routerLinkActive="active-link" (click)="isMobile() && nav.close()">
+            <a mat-list-item [routerLink]="item.path" routerLinkActive="active-link" ariaCurrentWhenActive="page" (click)="isMobile() && nav.close()">
               <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
               <span matListItemTitle>{{ item.label }}</span>
             </a>
           }
         </mat-nav-list>
+        </nav>
+        <div class="nav-footer"><a routerLink="/accessibility">Accessibility</a></div>
       </mat-sidenav>
       <mat-sidenav-content>
-        <mat-toolbar class="topbar">
+        <mat-toolbar class="topbar" role="banner">
           @if (isMobile()) {
             <button mat-icon-button (click)="nav.toggle()" aria-label="Open navigation"><mat-icon>menu</mat-icon></button>
           }
@@ -61,7 +66,7 @@ import { ThemeService } from '../core/theme.service';
             <mat-icon>logout</mat-icon>
           </button>
         </mat-toolbar>
-        <main class="content"><router-outlet /></main>
+        <main id="main-content" class="content"><router-outlet /></main>
       </mat-sidenav-content>
     </mat-sidenav-container>
   `,
@@ -81,7 +86,24 @@ export class Shell {
   );
   protected readonly themeLabel = computed(() => `Theme: ${this.theme.choice()} (click to change)`);
 
+  private readonly dialog = inject(MatDialog);
+  private idleRef: MatDialogRef<IdleWarningDialog, string> | null = null;
+
   constructor() {
     void this.data.loadSettings().catch(() => undefined);
+    effect(() => {
+      if (this.auth.idleWarning() && !this.idleRef) {
+        this.idleRef = this.dialog.open<IdleWarningDialog, unknown, string>(IdleWarningDialog, {
+          role: 'alertdialog', ariaLabelledBy: 'idle-title', ariaDescribedBy: 'idle-desc', width: '420px',
+        });
+        this.idleRef.afterClosed().subscribe((choice) => {
+          this.idleRef = null;
+          if (choice === 'signout') void this.auth.signOut();
+          else if (this.auth.idleWarning()) this.auth.staySignedIn(); // "Stay" or Escape keeps the session
+        });
+      } else if (!this.auth.idleWarning() && this.idleRef) {
+        this.idleRef.close();
+      }
+    });
   }
 }

@@ -17,8 +17,14 @@ Every migration: write `supabase/migrations/<timestamp>_<name>.sql` → apply (S
 ## Security (required, every phase)
 Follow `docs/SECURITY-ARCHITECTURE.md`. Re-check new code against the standing rules, log new findings under Open items, and tell the owner about any new High item immediately.
 
+## Accessibility (required, every session)
+`docs/ACCESSIBILITY.md` is the standard: WCAG 2.2 Level AA, shared with every Elliottz LLC product.
+- Before calling UI work done: check it against the doc's standing rules, run `npm run build -w packages/core && npm run build -w apps/web && npm run a11y` (CI runs the same scan), and log anything not fixed under Open items.
+- Every new screen: a route `title`, `<main id="main-content">` (the shell provides it), real buttons and links, a visible label on every field, `role="alert"` on errors, and Material checkboxes named with `[aria-label]` (not `[attr.aria-label]`). Add new screens to `a11y/scan.mjs`.
+- Never add an accessibility overlay or widget, never disable zoom, never claim "fully compliant".
+
 ## Portability (required, every session)
 Follow `docs/PORTABILITY.md`: no host SDKs outside an adapter, config only from validated env vars listed in `.env.example`, headers in app code (`apps/api/src/app.ts`, `apps/web/Caddyfile` kept in sync with `vercel.json`), scheduled work as plain HTTP endpoints, CI container job must pass.
 
 ## Commands
-`npm run check` · `npm test` · `npm run start:web` · `npm run dev -w apps/api`
+`npm run check` · `npm test` · `npm run a11y` (after a web build; set `CHROME_PATH` to use an installed Chrome) · `npm run start:web` · `npm run dev -w apps/api`

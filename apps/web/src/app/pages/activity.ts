@@ -11,9 +11,9 @@ import { LabelPipe } from '../core/format';
       <h1>Activity Log</h1>
       <p class="muted">Every change to listings, batches, settings and decisions. The log can't be edited or deleted.</p>
     </header>
-    @if (error()) { <p class="error">{{ error() }}</p> }
-    <div class="table-wrap">
-      <table mat-table [dataSource]="rows()" class="data-table">
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Activity table, scrolls">
+      <table mat-table [dataSource]="rows()" class="data-table" aria-label="Activity log">
         <ng-container matColumnDef="when"><th mat-header-cell *matHeaderCellDef>When</th><td mat-cell *matCellDef="let r">{{ r.created_at.slice(0, 19).replace('T', ' ') }} UTC</td></ng-container>
         <ng-container matColumnDef="who"><th mat-header-cell *matHeaderCellDef>Who</th><td mat-cell *matCellDef="let r">{{ r.actor_type | label }}</td></ng-container>
         <ng-container matColumnDef="what"><th mat-header-cell *matHeaderCellDef>What</th><td mat-cell *matCellDef="let r">{{ r.action | label }} · {{ r.entity | label }}</td></ng-container>

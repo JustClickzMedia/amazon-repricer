@@ -10,7 +10,7 @@ Last updated: 2026-12-04
 - Next after approval: create the private app client → owner self-authorizes → store the LWA client ID, secret and refresh token in the server secret store → record the rotation deadline (180 days).
 
 ## Infrastructure
-- GitHub: `JustClickzMedia/amazon-repricer` (branch `phase-1-foundation`).
+- GitHub: `JustClickzMedia/amazon-repricer`. `main` is the integration branch (created 2026-12-04); the owner still needs to make it the default branch in GitHub settings.
 - Supabase: project `amazon-repricer`, ref `giaxwgyrtmycpmvtxkfc`, us-east-1, free tier (upgrade to Pro before real data; security H-3).
 - Not deployed to any host yet.
 
@@ -22,6 +22,10 @@ Last updated: 2026-12-04
 - Web app: sign-in (password or emailed link), required TOTP two-step, 30-minute idle sign-out, light/dark/system theme, navigation for all 14 sections, and working Dashboard, Inventory (sort, filter, search, paging, bulk select, column chooser, CSV export), Inventory Batches, **Removal Review** (per-item and bulk Approve/Deny, Dispose default, Return to me, quantity, confirmation dialogs), Activity Log and Settings (protection, loss limits, removal settings, emergency stop). 8 web unit tests pass; production build OK; screens checked in light and dark with no console errors.
 - API: Hono server with `/health`, six security headers, fail-closed CORS, Zod env validation, live-writes switch (default off). 5 tests pass; ran with `node dist/main.js` and checked `/health`.
 - Docs: README, CLAUDE.md, SECURITY.md, and docs/ (architecture, requirements, schema, security, rules, testing, deployment, plan, decisions, portability, assets).
+
+## Accessibility baseline (2026-12-04, PR from `a11y-baseline`)
+- Shared WCAG 2.2 AA standard ported (`docs/ACCESSIBILITY.md`). Skip link, landmarks, page titles, strong focus indicators, idle sign-out warning with Stay signed in, dashboard chart as a real table, error and status announcements, reduced motion, public accessibility statement.
+- axe-core scan (`npm run a11y`, CI job `accessibility`): 45 checks, 0 serious or critical issues (first run found 9 distinct issues; all fixed).
 
 ## Not done / proposed (not built)
 - Screens marked "Not built yet" in the app: Repricing Recommendations, Strategies, Aging Inventory, Clearance Center, Approval Center, Purchase Analysis, Reports, Amazon Integration.

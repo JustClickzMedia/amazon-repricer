@@ -32,6 +32,20 @@ jobs:
           fi
       - run: npm audit --omit=dev --audit-level=high
 
+  accessibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build -w packages/core && npm run build -w apps/web
+      - name: axe-core scan (WCAG 2.2 AA, light/dark, 1280px/320px, skip link, idle warning)
+        run: npm run a11y
+
   secrets-scan:
     runs-on: ubuntu-latest
     steps:

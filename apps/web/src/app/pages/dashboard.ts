@@ -20,7 +20,7 @@ interface AgeBand {
       <h1>Dashboard</h1>
       <p class="muted">Estimated figures from simulated data. Realized profit appears once Amazon sync is live.</p>
     </header>
-    @if (error()) { <p class="error">{{ error() }}</p> }
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <section class="tiles">
       <div class="tile"><span class="tile-label">Active SKUs</span><span class="tile-value">{{ m().skus }}</span></div>
       <div class="tile"><span class="tile-label">Available units</span><span class="tile-value">{{ m().units }}</span></div>
@@ -35,15 +35,20 @@ interface AgeBand {
     <section class="panel">
       <h2>Inventory by age</h2>
       <p class="muted small">Units and capital tied up, by days since the stock became available.</p>
-      <div class="bars" role="table" aria-label="Inventory by age">
-        @for (b of bands(); track b.label) {
-          <div class="bar-row" role="row">
-            <span class="bar-label" role="cell">{{ b.label }}</span>
-            <span class="bar-track" role="cell"><span class="bar-fill" [style.width.%]="b.capital / maxCapital() * 100"></span></span>
-            <span class="bar-value" role="cell">{{ b.units }} units · {{ b.capital | cents }}</span>
-          </div>
-        }
-      </div>
+      <table class="bars">
+        <caption class="sr-only">Units and capital tied up by inventory age</caption>
+        <thead><tr><th scope="col">Age</th><th scope="col" class="bar-cell"><span class="sr-only">Share of capital</span></th><th scope="col">Units</th><th scope="col">Capital</th></tr></thead>
+        <tbody>
+          @for (b of bands(); track b.label) {
+            <tr>
+              <th scope="row">{{ b.label }}</th>
+              <td class="bar-cell" aria-hidden="true"><span class="bar-track"><span class="bar-fill" [style.width.%]="b.capital / maxCapital() * 100"></span></span></td>
+              <td>{{ b.units }}</td>
+              <td>{{ b.capital | cents }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </section>
   `,
 })

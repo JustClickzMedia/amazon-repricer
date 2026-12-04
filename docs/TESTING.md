@@ -5,6 +5,7 @@
 | Core (Vitest) | `npm test -w packages/core` | Cents parsing, round-up division, landed cost, lifecycle boundaries and validation, protection period, removal eligibility (13 tests) |
 | Web (Angular unit-test + Vitest) | `npm test -w apps/web` | Runtime config validation (rejects secret keys), CSV formula-injection protection, formatting, navigation (8 tests) |
 | API (Vitest) | `npm test -w apps/api` | Health, six security headers, fail-closed CORS, live writes off by default and refused in tests, env errors without values (5 tests) |
+| Accessibility (Playwright + axe-core) | `npm run a11y` after a web build | 10 screens × light/dark × 1280/320px plus the idle-warning dialog (45 checks): WCAG 2.2 AA serious/critical, page titles, 320px reflow, skip link |
 | Database RLS | Run `supabase/tests/rls_regression.sql` | 12 role × table checks; must print `RLS_SUITE PASS`. Rolls back |
 | CI | `.github/workflows/ci.yml` | All of the above plus build, bundle secret scan, CDN scan, npm audit, gitleaks, container build-and-boot |
 

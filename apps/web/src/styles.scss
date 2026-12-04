@@ -9,6 +9,8 @@ html {
     typography: (plain-family: 'Inter Variable', brand-family: 'Inter Variable'),
     density: 0,
   ));
+  // Visible keyboard focus on every Material component (WCAG 2.4.7 / 2.4.11).
+  @include mat.strong-focus-indicators((border-width: 3px, border-radius: 6px));
   --app-radius: 14px;
   --app-border: light-dark(#e3e5ea, #2c2f36);
   --app-surface: light-dark(#ffffff, #17191d);
@@ -20,6 +22,27 @@ html {
 }
 
 html, body { height: 100%; }
+
+// ---------- Accessibility helpers ----------
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 1000; padding: 10px 16px; border-radius: 10px;
+  background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); font-weight: 600; text-decoration: none;
+}
+.skip-link:focus, .skip-link:focus-visible { top: 12px; }
+// Native elements without a Material focus indicator get a solid 2px ring with offset.
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--mat-sys-primary); outline-offset: 2px;
+}
+main:focus { outline: none; } // programmatic focus target for the skip link only
+// Sticky toolbar must not hide focused elements (WCAG 2.4.11).
+html { scroll-padding-top: 80px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
 body {
   margin: 0;
   font-family: 'Inter Variable', system-ui, -apple-system, sans-serif;
@@ -64,9 +87,12 @@ body {
 .tile.accent { border-color: var(--mat-sys-primary); }
 a.tile:hover { border-color: var(--mat-sys-primary); }
 
-.bars { display: grid; gap: 10px; margin-top: 12px; }
-.bar-row { display: grid; grid-template-columns: 120px 1fr 200px; align-items: center; gap: 12px; font-size: 14px; }
-.bar-track { height: 12px; background: var(--app-bg); border-radius: 999px; overflow: hidden; }
+.bars { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+.bars caption { text-align: left; }
+.bars th, .bars td { padding: 5px 12px 5px 0; text-align: left; font-weight: 400; }
+.bars thead th { font-size: 12.5px; color: var(--app-muted); }
+.bars .bar-cell { width: 55%; }
+.bar-track { display: block; height: 12px; background: var(--app-bg); border-radius: 999px; overflow: hidden; }
 .bar-fill { display: block; height: 100%; background: var(--mat-sys-primary); border-radius: 999px; min-width: 2px; }
 .bar-value { color: var(--app-muted); font-variant-numeric: tabular-nums; }
 
@@ -114,6 +140,10 @@ mat-icon.inline { font-size: 16px; width: 16px; height: 16px; vertical-align: -3
 .empty-state mat-icon { font-size: 40px; width: 40px; height: 40px; }
 
 @media (max-width: 700px) {
-  .bar-row { grid-template-columns: 90px 1fr; }
-  .bar-value { grid-column: 2; }
+  .bars .bar-cell { display: none; }
 }
+.statement { max-width: 720px; }
+.statement h2 { font-size: 18px; margin: 24px 0 6px; }
+.auth-footer { margin-top: 16px; font-size: 13px; text-align: center; }
+.nav-footer { padding: 12px 20px 20px; font-size: 13px; }
+a { color: var(--mat-sys-primary); }

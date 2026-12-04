@@ -69,7 +69,7 @@ const TYPE_LABEL: Record<RemovalType, string> = { dispose: 'Dispose', return_to_
           @for (r of rows(); track r.c.id) {
             <article class="removal-card" [class.selected]="selection.isSelected(r)">
               <div class="card-top">
-                <mat-checkbox [checked]="selection.isSelected(r)" (change)="selection.toggle(r)" [attr.aria-label]="'Select ' + (r.l?.seller_sku ?? '')"></mat-checkbox>
+                <mat-checkbox [checked]="selection.isSelected(r)" (change)="selection.toggle(r)" [aria-label]="'Select ' + (r.l?.title ?? 'item')"></mat-checkbox>
                 <div class="card-title">
                   <strong>{{ r.l?.title ?? 'Unknown listing' }}</strong>
                   <span class="muted small">{{ r.l?.seller_sku }} · {{ r.l?.asin }} · {{ r.l?.condition | label }}</span>

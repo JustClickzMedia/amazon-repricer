@@ -6,8 +6,9 @@ import { Shell } from './layout/shell';
 const built = new Set(['dashboard', 'inventory', 'batches', 'removal-review', 'activity', 'settings']);
 
 export const routes: Routes = [
-  { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./pages/login').then((m) => m.LoginPage) },
-  { path: 'two-step', canActivate: [mfaGuard], loadComponent: () => import('./pages/two-step').then((m) => m.TwoStepPage) },
+  { path: 'login', title: 'Sign in', canActivate: [guestGuard], loadComponent: () => import('./pages/login').then((m) => m.LoginPage) },
+  { path: 'two-step', title: 'Two-step verification', canActivate: [mfaGuard], loadComponent: () => import('./pages/two-step').then((m) => m.TwoStepPage) },
+  { path: 'accessibility', title: 'Accessibility', loadComponent: () => import('./pages/accessibility').then((m) => m.AccessibilityPage) },
   {
     path: '',
     component: Shell,
