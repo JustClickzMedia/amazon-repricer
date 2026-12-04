@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.angular/
+coverage/
+*.log
+.DS_Store
+
+# Secrets: never commit real environment files
+.env
+.env.*
+!.env.example
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# Browser runtime config is generated per environment (public values only)
+apps/web/public/config.json

@@ -1,0 +1,43 @@
+# Database schema
+
+Supabase project `giaxwgyrtmycpmvtxkfc` (us-east-1). Migrations in `supabase/migrations`, applied in filename order.
+
+## Conventions
+- Every tenant table has `org_id` → `organizations`, with RLS enabled. Single tenant today, ready for SaaS.
+- Money is `bigint` cents (`*_cents`); ratios are integer basis points (`*_bps`, 100 = 1%).
+- Helper functions live in the `private` schema (SECURITY DEFINER, `search_path = ''`).
+
+## Tables
+| Table | Purpose | Written by |
+| --- | --- | --- |
+| organizations, org_members | Tenancy and roles (owner/admin/viewer) | server / invite trigger |
+| seller_accounts | Amazon seller + marketplace | server |
+| suppliers | Where stock was bought | owner |
+| products | ASIN catalog data | server |
+| listings | Seller SKU, condition, channel, price, owner min/max, execution mode | server; owner (settings fields) |
+| inventory_batches | Purchase lots: quantities, cost parts, landed unit cost, verified flag, protection date | owner / import |
+| inventory_snapshots | Available/reserved/inbound over time | server |
+| sales_daily | Units and revenue per SKU per day | server |
+| fee_estimates | Referral/fulfillment/other fees at a price | server |
+| pricing_snapshots | Featured offer, lowest price, competitor counts | server |
+| application_settings | Mode, emergency stop, protection, loss caps, removal settings | owner |
+| lifecycle_rules | Age bands → stage + min ROI, global or scoped override | owner |
+| repricing_recommendations | Proposed prices with reason, floor, ceiling and status | server; owner decides |
+| price_change_history | Submitted changes, idempotency key (unique), verification | server |
+| removal_candidates | Removal suggestions and owner decisions (type, qty, deny reason, snooze) | server; owner decides |
+| job_runs | Job executions; unique index blocks overlapping runs | server |
+| audit_logs | Append-only change log (trigger-written) | trigger only |
+| private.member_invites | Emails that become members on sign-up | admin |
+
+## View
+`listing_overview` (security_invoker) joins each listing with its latest inventory, pricing and fees, batch totals (remaining units, capital tied up, average and max landed cost, verified flag, ages) and 7/30/60/90-day sales, plus estimated profit and ROI at the current price using the max landed cost.
+
+## Guards (DB-enforced)
+- `autonomous_requires_authorization` CHECK and `guard_settings` trigger: autonomous mode only by the owner, stamped.
+- `removal_requires_owner_decision` CHECK and `guard_removal_decision` trigger: client can only do pending → approved/denied; decider and time are stamped; the decision is final; Deny sets `snoozed_until`.
+- `removal_candidates_one_open_idx`: at most one pending suggestion per listing.
+- `price_change_history.idempotency_key` unique (no duplicate submissions).
+- `job_runs_one_running_idx`: no overlapping job runs.
+
+## Entity relationships
+organizations 1─* seller_accounts 1─* listings *─1 products; listings 1─* inventory_batches *─1 suppliers; listings 1─* {inventory_snapshots, sales_daily, fee_estimates, pricing_snapshots, repricing_recommendations, price_change_history, removal_candidates}; repricing_recommendations 1─* price_change_history.

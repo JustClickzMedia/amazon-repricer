@@ -1,0 +1,62 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w packages/core
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: No secrets in the browser bundle
+        run: |
+          if grep -rEl 'eyJhbGciOi[A-Za-z0-9_-]*\.[A-Za-z0-9_-]*cm9sZSI6InNlcnZpY2Vfcm9sZS|sk_live_|whsec_[A-Za-z0-9]{16}' apps/web/dist; then
+            echo "Possible secret in web build" && exit 1
+          fi
+      - name: No CDN URLs in the web build
+        run: |
+          if grep -rEo 'https://(fonts\.googleapis|fonts\.gstatic|cdnjs|cdn\.jsdelivr|unpkg)\.[a-z]+' apps/web/dist/web/browser/index.html apps/web/dist/web/browser/*.css; then
+            echo "Hot-linked asset found" && exit 1
+          fi
+      - run: npm audit --omit=dev --audit-level=high
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and boot the API image
+        run: |
+          docker build -f apps/api/Dockerfile -t repricer-api .
+          docker run -d --name api -p 8080:8080 repricer-api
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/health && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8080/health | grep -q '"ok"'
+      - name: Build and boot the web image
+        run: |
+          docker build -f apps/web/Dockerfile -t repricer-web .
+          docker run -d --name web -p 8081:8080 -e SUPABASE_URL=https://example.supabase.co -e SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_placeholder_value repricer-web
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8081/health && break; sleep 1; done
+          curl -fsSI http://127.0.0.1:8081/ | grep -qi 'x-frame-options: DENY'
+          curl -fsS http://127.0.0.1:8081/config.json | grep -q 'sb_publishable_'

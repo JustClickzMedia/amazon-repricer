@@ -1,0 +1,6 @@
+{
+  "supabaseUrl": "https://your-project-ref.supabase.co",
+  "supabasePublishableKey": "sb_publishable_xxx",
+  "idleSignOutMinutes": 30,
+  "environmentLabel": "Development"
+}

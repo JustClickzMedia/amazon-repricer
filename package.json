@@ -1,0 +1,22 @@
+{
+  "name": "amazon-repricer",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Inventory lifecycle repricing and removal-review system for a single Amazon seller account (Elliottz LLC).",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm run build -w packages/core && npm run build -w apps/web && npm run build -w apps/api --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "start:web": "npm run start -w apps/web",
+    "start:api": "npm run start -w apps/api",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+  }
+}
