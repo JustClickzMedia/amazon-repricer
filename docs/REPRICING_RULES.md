@@ -33,9 +33,22 @@ Other defaults: protection period 90 days; maximum cut 3% per daily clearance re
 
 ## Formulas (implemented in packages/core as they are built)
 - Landed cost per unit = (purchase + tax + shipping + prep + labeling + inbound freight + other − discounts) ÷ quantity, rounded **up**. *(built)*
-- Net profit = price + shipping revenue − referral − fulfillment − landed cost − allocated storage − other (no double counting of costs already in landed cost). *(Phase 3)*
-- ROI = net profit ÷ landed cost × 100; margin = net profit ÷ revenue × 100. *(Phase 3)*
-- Minimum price for a target ROI: solved against tiered and minimum referral fees, rounded up to the cent. *(Phase 3)*
+- Net profit = price + shipping revenue − referral − fulfillment − landed cost − allocated storage − other (no double counting of costs already in landed cost). *(built: `profitAt`)*
+- ROI = net profit ÷ landed cost × 100; margin = net profit ÷ revenue × 100. *(built: `profitAt`, in basis points)*
+- Minimum price for a target ROI: solved against tiered (marginal or whole-price) and minimum referral fees, exact to the cent. *(built: `minPriceForRoi`)* Fees are inputs from Amazon's fee estimate per SKU, never a hard-coded schedule; referral fees round up.
+
+## Pricing engine (`packages/core/src/pricing.ts`, built 2026-12-04)
+`priceListing` is a pure function: same input, same answer. It never calls Amazon and never decides whether a change is executed; the job applies the operating mode (monitoring, approval, autonomous). Checks, in order:
+1. Emergency stop or repricing off → **skip**. No remaining units → skip. Any remaining batch without a cost → **skip** (guardrail 2).
+2. **Cost basis** = most expensive remaining batch, plus the 2% buffer if any cost is estimated (guardrail 12, D-010).
+3. **Stage** comes from the *oldest* remaining batch (clearance pressure). **Minimum ROI** = the stage target, never below −loss limit (default −30%, guardrail 3), and never below break-even while *any* batch is protected (guardrail 1).
+4. **Floor** = lowest price meeting that ROI, raised to the owner minimum if higher (guardrail 4). **Ceiling** = owner maximum, or the reference price + 25%; if the owner maximum is below the floor, the floor wins and the item is flagged.
+5. Price below the floor → **raise to the floor now** (safe direction; no cooldown or step limit).
+6. 181+ days (liquidation review) → hold for the owner.
+7. Target: profit stages and capital protection **match the featured offer**; clearance stages **step down** by at most 3% (and no lower than the featured offer requires). Clamped to floor and ceiling.
+8. No market data → hold (except a time-based clearance step); **stale data never drives a cut** (guardrail 5); inside the 60-minute **cooldown** → hold; each change is capped at **10%** of the current price.
+
+The floor and ceiling are also what the app pushes to Amazon Automate Pricing as min/max on SKUs Amazon executes (D-003).
 
 ## Removal review
 - Eligible when units > 0, there is no active snooze, protected batches are excluded unless the setting allows them, and days without sale ≥ the window (default 180). *(built: `removalEligibility`)*
