@@ -100,6 +100,6 @@ Some dependencies are deliberate and are not about hosting. Each has a documente
 
 | # | Found | Item | Severity | Status |
 | --- | --- | --- | --- | --- |
-| 1 | 2026-12-04 | Docker images not built locally (no Docker daemon in the build sandbox). The API's `node dist/main.js` was run and `/health` plus headers were checked | Low | Open: confirm the CI `container` job passes on the first PR |
+| 1 | 2026-12-04 | Docker images not built locally (no Docker daemon in the build sandbox). The API's `node dist/main.js` was run and `/health` plus headers were checked | Low | **Done 2026-12-04:** CI `container` job built and booted both images and passed the health and header checks (run 47412099163) |
 | 2 | 2026-12-04 | Supabase Auth settings (sign-ups off, redirect URLs, session limits) live in the dashboard, not the repo | Medium | Open: capture in `supabase/config.toml` or a doc once set |
 | 3 | 2026-12-04 | Amazon notifications need an AWS SQS queue (vendor-specific by Amazon's design) | Low | Accepted: behind a `NotificationSource` adapter in Phase 2; EventBridge is the alternative |

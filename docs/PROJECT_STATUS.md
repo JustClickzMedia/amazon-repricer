@@ -26,7 +26,7 @@ Last updated: 2026-12-04
 ## Not done / proposed (not built)
 - Screens marked "Not built yet" in the app: Repricing Recommendations, Strategies, Aging Inventory, Clearance Center, Approval Center, Purchase Analysis, Reports, Amazon Integration.
 - Cost import (InventoryLab/CSV/Excel), any Amazon API call, pricing engine, jobs, emails, AI analysis.
-- Docker images not built locally (no Docker daemon); the CI container job will build and boot them.
+- Docker images were not built locally (no Docker daemon); the CI container job built and booted both on 2026-12-04 (all CI jobs green).
 
 ## Owner actions needed
 1. Create the owner login: Supabase dashboard → Authentication → Users → **Invite user** → `kennethseller07@gmail.com` (that email is pre-invited as owner of the simulated org).
