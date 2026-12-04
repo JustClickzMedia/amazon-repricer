@@ -195,4 +195,5 @@ Every report through that channel is logged under **Open items** below, answered
 - **Motion:** `prefers-reduced-motion` turns off animations and transitions.
 - **Zoom:** never disabled (`index.html` viewport has no `maximum-scale`). `lang="en"` set.
 - **Accessibility statement** at `/accessibility` (public, no sign-in), linked from the sign-in and two-step cards and the app's navigation, with an email contact and a 2-business-day reply.
+- **Stitch design (2026-12-04):** the sidebar uses plain links with `aria-current` (not a Material list), each 36px tall; the menu button announces "Open navigation menu" with `aria-expanded`; status chips and tile icons are `aria-hidden` beside their text; dashboard tiles are headings with links, and warning tiles pair amber with an icon and a text label. Muted text `#4f5461` on `#f5f6f8` is 7.2:1 and `#aab0bb` on the dark canvas is 8.6:1. The scan stayed at 0 serious or critical issues.
 - **No overlays or widgets**, and no third-party scripts at all.
