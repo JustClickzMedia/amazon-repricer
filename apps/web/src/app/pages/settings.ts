@@ -73,7 +73,7 @@ interface Form {
         <div><button mat-flat-button type="submit" [disabled]="busy()">Save settings</button></div>
       </form>
     } @else if (error()) {
-      <p class="error">{{ error() }}</p>
+      <p class="error" role="alert">{{ error() }}</p>
     }
   `,
 })

@@ -27,7 +27,7 @@ npm run start:web            # http://localhost:4200
 npm run dev -w apps/api      # http://localhost:8080/health
 ```
 
-Quality gate (same as CI): `npm run check` (typecheck, tests, build).
+Quality gate (same as CI): `npm run check` (typecheck, tests, build), then `npm run a11y` (axe-core accessibility scan of the built app).
 
 ## Safety rules that never change
 
@@ -39,4 +39,4 @@ Quality gate (same as CI): `npm run check` (typecheck, tests, build).
 
 ## Documentation
 
-[ARCHITECTURE](docs/ARCHITECTURE.md) · [REQUIREMENTS](docs/REQUIREMENTS.md) · [AMAZON_API_SETUP](docs/AMAZON_API_SETUP.md) · [DATABASE_SCHEMA](docs/DATABASE_SCHEMA.md) · [SECURITY-ARCHITECTURE](docs/SECURITY-ARCHITECTURE.md) · [REPRICING_RULES](docs/REPRICING_RULES.md) · [TESTING](docs/TESTING.md) · [DEPLOYMENT](docs/DEPLOYMENT.md) · [DEVELOPMENT_PLAN](docs/DEVELOPMENT_PLAN.md) · [PROJECT_STATUS](docs/PROJECT_STATUS.md) · [DECISIONS](docs/DECISIONS.md) · [PORTABILITY](docs/PORTABILITY.md) · [THIRD_PARTY_ASSETS](docs/THIRD_PARTY_ASSETS.md)
+[ARCHITECTURE](docs/ARCHITECTURE.md) · [REQUIREMENTS](docs/REQUIREMENTS.md) · [AMAZON_API_SETUP](docs/AMAZON_API_SETUP.md) · [DATABASE_SCHEMA](docs/DATABASE_SCHEMA.md) · [SECURITY-ARCHITECTURE](docs/SECURITY-ARCHITECTURE.md) · [REPRICING_RULES](docs/REPRICING_RULES.md) · [TESTING](docs/TESTING.md) · [DEPLOYMENT](docs/DEPLOYMENT.md) · [DEVELOPMENT_PLAN](docs/DEVELOPMENT_PLAN.md) · [PROJECT_STATUS](docs/PROJECT_STATUS.md) · [DECISIONS](docs/DECISIONS.md) · [PORTABILITY](docs/PORTABILITY.md) · [THIRD_PARTY_ASSETS](docs/THIRD_PARTY_ASSETS.md) · [ACCESSIBILITY](docs/ACCESSIBILITY.md)

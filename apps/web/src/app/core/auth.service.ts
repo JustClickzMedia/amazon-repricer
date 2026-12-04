@@ -21,10 +21,17 @@ export class AuthService {
   readonly ready = signal(false);
   readonly mfa = signal<MfaState>('unknown');
   readonly email = computed(() => this.session()?.user.email ?? '');
+  /** True during the final 2 minutes before idle sign-out (WCAG 2.2.1: warn and allow extending). */
+  readonly idleWarning = signal(false);
+  readonly warningSeconds = 120;
 
   private idleTimer: ReturnType<typeof setTimeout> | null = null;
+  private warnTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly activityEvents = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
-  private readonly onActivity = () => this.resetIdleTimer();
+  // While the warning is showing, only "Stay signed in" extends the session.
+  private readonly onActivity = () => {
+    if (!this.idleWarning()) this.resetIdleTimer();
+  };
 
   constructor() {
     void this.supabase.auth.getSession().then(async ({ data }) => {
@@ -55,7 +62,14 @@ export class AuthService {
     });
   }
 
+  /** Called from the idle warning dialog. */
+  staySignedIn(): void {
+    this.idleWarning.set(false);
+    this.resetIdleTimer();
+  }
+
   async signOut(reason?: 'idle'): Promise<void> {
+    this.idleWarning.set(false);
     await this.supabase.auth.signOut();
     this.mfa.set('unknown');
     await this.router.navigate(['/login'], { queryParams: reason ? { reason } : {} });
@@ -115,14 +129,17 @@ export class AuthService {
   private stopIdleWatch(): void {
     for (const e of this.activityEvents) window.removeEventListener(e, this.onActivity);
     if (this.idleTimer) clearTimeout(this.idleTimer);
+    if (this.warnTimer) clearTimeout(this.warnTimer);
     this.idleTimer = null;
+    this.warnTimer = null;
+    this.idleWarning.set(false);
   }
 
   private resetIdleTimer(): void {
     if (this.idleTimer) clearTimeout(this.idleTimer);
-    this.idleTimer = setTimeout(
-      () => this.zone.run(() => void this.signOut('idle')),
-      this.config.idleSignOutMinutes * 60_000,
-    );
+    if (this.warnTimer) clearTimeout(this.warnTimer);
+    const total = this.config.idleSignOutMinutes * 60_000;
+    this.warnTimer = setTimeout(() => this.zone.run(() => this.idleWarning.set(true)), total - this.warningSeconds * 1000);
+    this.idleTimer = setTimeout(() => this.zone.run(() => void this.signOut('idle')), total);
   }
 }

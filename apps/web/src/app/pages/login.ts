@@ -4,22 +4,22 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [RouterLink, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
   template: `
-    <div class="auth-page">
+    <main id="main-content" class="auth-page">
       <mat-card class="auth-card">
         <h1>Sign in</h1>
         <p class="muted">Amazon inventory and repricing</p>
         @if (reason() === 'idle') {
-          <p class="notice">You were signed out after a period of inactivity.</p>
+          <p class="notice" role="status">You were signed out after a period of inactivity.</p>
         }
         @if (linkSent()) {
-          <p class="notice">If that email has an account, a sign-in link is on its way.</p>
+          <p class="notice" role="status">If that email has an account, a sign-in link is on its way.</p>
         }
         <form (ngSubmit)="signIn()" #f="ngForm">
           <mat-form-field appearance="outline">
@@ -36,8 +36,9 @@ import { AuthService } from '../core/auth.service';
           <button mat-flat-button type="submit" [disabled]="busy() || !f.valid">Sign in</button>
           <button mat-button type="button" (click)="magicLink()" [disabled]="busy() || !email">Email me a sign-in link</button>
         </form>
+        <p class="auth-footer"><a routerLink="/accessibility">Accessibility</a></p>
       </mat-card>
-    </div>
+    </main>
   `,
 })
 export class LoginPage {

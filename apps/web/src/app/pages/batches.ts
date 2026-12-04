@@ -30,9 +30,9 @@ interface BatchRow {
       <h1>Inventory Batches</h1>
       <p class="muted">Each purchase lot keeps its own landed cost and protection date. A listing's floor follows its most expensive remaining batch.</p>
     </header>
-    @if (error()) { <p class="error">{{ error() }}</p> }
-    <div class="table-wrap">
-      <table mat-table [dataSource]="source" matSort class="data-table">
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Batches table, scrolls">
+      <table mat-table [dataSource]="source" matSort class="data-table" aria-label="Inventory batches">
         <ng-container matColumnDef="sku"><th mat-header-cell *matHeaderCellDef mat-sort-header>SKU</th><td mat-cell *matCellDef="let r">{{ r.sku }}</td></ng-container>
         <ng-container matColumnDef="title"><th mat-header-cell *matHeaderCellDef mat-sort-header>Title</th><td mat-cell *matCellDef="let r" class="title-cell">{{ r.title }}@if (r.notes) {<div class="muted small">{{ r.notes }}</div>}</td></ng-container>
         <ng-container matColumnDef="supplier"><th mat-header-cell *matHeaderCellDef mat-sort-header>Supplier</th><td mat-cell *matCellDef="let r">{{ r.supplier }}</td></ng-container>

@@ -32,7 +32,7 @@ interface Column {
       <h1>Inventory</h1>
       <p class="muted">Profit and ROI are estimates at the current price, using the highest landed cost among remaining batches.</p>
     </header>
-    @if (error()) { <p class="error">{{ error() }}</p> }
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <div class="table-tools">
       <mat-form-field appearance="outline" class="search">
         <mat-label>Search SKU, ASIN or title</mat-label>
@@ -52,21 +52,21 @@ interface Column {
       <button mat-stroked-button (click)="exportCsv()"><mat-icon>download</mat-icon> CSV</button>
     </div>
 
-    <div class="table-wrap">
-      <table mat-table [dataSource]="source" matSort class="data-table">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Inventory table, scrolls">
+      <table mat-table [dataSource]="source" matSort class="data-table" aria-label="Inventory listings">
         <ng-container matColumnDef="select">
           <th mat-header-cell *matHeaderCellDef>
             <mat-checkbox (change)="$event ? toggleAll() : null" [checked]="allSelected()" [indeterminate]="selection.hasValue() && !allSelected()" aria-label="Select all"></mat-checkbox>
           </th>
           <td mat-cell *matCellDef="let r">
-            <mat-checkbox (click)="$event.stopPropagation()" (change)="$event ? selection.toggle(r) : null" [checked]="selection.isSelected(r)" [attr.aria-label]="'Select ' + r.seller_sku"></mat-checkbox>
+            <mat-checkbox (click)="$event.stopPropagation()" (change)="$event ? selection.toggle(r) : null" [checked]="selection.isSelected(r)" [aria-label]="'Select ' + r.seller_sku"></mat-checkbox>
           </td>
         </ng-container>
         <ng-container matColumnDef="seller_sku">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>SKU</th>
           <td mat-cell *matCellDef="let r">
             {{ r.seller_sku }}
-            @if (r.needs_review_reason) { <mat-icon class="inline warn-icon" [matTooltip]="r.needs_review_reason">error</mat-icon> }
+            @if (r.needs_review_reason) { <mat-icon class="inline warn-icon" aria-hidden="true" [matTooltip]="r.needs_review_reason">error</mat-icon><span class="sr-only">Needs review: {{ r.needs_review_reason }}</span> }
           </td>
         </ng-container>
         <ng-container matColumnDef="title">
@@ -87,7 +87,7 @@ interface Column {
         </ng-container>
         <ng-container matColumnDef="max_landed_unit_cost_cents">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Landed cost</th>
-          <td mat-cell *matCellDef="let r">{{ r.all_costs_verified ? (r.max_landed_unit_cost_cents | cents) : 'Missing' }}</td>
+          <td mat-cell *matCellDef="let r">{{ r.all_costs_verified ? (r.max_landed_unit_cost_cents | cents) : 'Missing cost' }}</td>
         </ng-container>
         <ng-container matColumnDef="total_fees_cents">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Est. fees</th>
