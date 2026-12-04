@@ -136,7 +136,7 @@ for (const scheme of ['light', 'dark']) {
 // Idle sign-out warning (WCAG 2.2.1): appears 2 minutes before sign-out, focus on
 // "Stay signed in", passes axe, and Escape keeps the session.
 {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
   await ctx.addInitScript(([k, v]) => localStorage.setItem(k, v), [`sb-${REF}-auth-token`, JSON.stringify(verified)]);
   await ctx.route(`${SUPABASE}/**`, fakeSupabase);
   await ctx.clock.install();
