@@ -11,8 +11,10 @@ Not deployed yet. The app stays in **monitoring mode** after the first deploy.
 `docker build -f apps/web/Dockerfile -t repricer-web .` then run with `-e SUPABASE_URL=… -e SUPABASE_PUBLISHABLE_KEY=… -p 8080:8080`. Health: `GET /health`.
 
 ## Vercel (production, chosen 2026-12-05: Pro, team Just Clickz Media)
+Team plan: **Hobby** for now (owner's choice 2026-12-05; Vercel's Hobby terms are for non-commercial use, move to Pro before relying on it commercially).
+
 Two projects from the same repo, both deploying `main`, Node 24.x, region `iad1` (same as Supabase us-east-1):
-- **amazon-repricer** (web): repo root, uses the root `vercel.json` (static Angular build, SPA rewrite, six security headers). Env: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (public), `ENVIRONMENT_LABEL`.
+- **amazon-repricer** (web): **https://amazon-repricer-five.vercel.app** (live 2026-12-05; production branch `main`; verified: 200, six security headers, publishable key only, no third-party requests). Repo root, uses the root `vercel.json` (static Angular build, SPA rewrite, six security headers). Env: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (public), `ENVIRONMENT_LABEL`.
 - **amazon-repricer-api** (API): root directory `apps/api`, uses `apps/api/vercel.json` (installs and builds from the repo root so `@repricer/core` is built first). Vercel runs `apps/api/src/index.ts` (the Hono app as the default export; no Vercel SDK). Env: `NODE_ENV=production`, `APP_URL`, `CORS_ALLOWED_ORIGINS` (the web URL), `SUPABASE_URL`, and the secrets `SUPABASE_SECRET_KEY` and `CRON_SECRET` (type *sensitive*, entered by the owner, never in the repo or chat).
 - Moving off Vercel: the same code runs as the Docker images (`apps/web/Dockerfile`, `apps/api/Dockerfile`); see docs/PORTABILITY.md.
 
