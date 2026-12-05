@@ -3,7 +3,7 @@ import { authGuard, guestGuard, mfaGuard } from './core/guards';
 import { NAV_ITEMS } from './core/nav';
 import { Shell } from './layout/shell';
 
-const built = new Set(['dashboard', 'inventory', 'batches', 'removal-review', 'activity', 'settings', 'recommendations']);
+const built = new Set(['dashboard', 'inventory', 'batches', 'removal-review', 'activity', 'settings', 'recommendations', 'batches/import']);
 
 export const routes: Routes = [
   { path: 'login', title: 'Sign in', canActivate: [guestGuard], loadComponent: () => import('./pages/login').then((m) => m.LoginPage) },
@@ -17,6 +17,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', title: 'Dashboard', loadComponent: () => import('./pages/dashboard').then((m) => m.DashboardPage) },
       { path: 'inventory', title: 'Inventory', loadComponent: () => import('./pages/inventory').then((m) => m.InventoryPage) },
+      { path: 'batches/import', title: 'Import costs', loadComponent: () => import('./pages/cost-import').then((m) => m.CostImportPage) },
       { path: 'batches', title: 'Inventory Batches', loadComponent: () => import('./pages/batches').then((m) => m.BatchesPage) },
       { path: 'removal-review', title: 'Removal Review', loadComponent: () => import('./pages/removal-review').then((m) => m.RemovalReviewPage) },
       { path: 'recommendations', title: 'Repricing Recommendations', loadComponent: () => import('./pages/recommendations').then((m) => m.RecommendationsPage) },

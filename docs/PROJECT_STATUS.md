@@ -37,9 +37,15 @@ Phase 2 waits on Amazon, so the Amazon-independent core of Phase 3 was built fir
 - **Scheduled repricing job (2026-12-05)**: `POST /jobs/reprice` on the API runs the engine for every organization and stores actionable results (pending changes, blocked items) without churning identical rows; records each run in `job_runs`; refuses overlapping runs; never calls Amazon (`amazon_writes: 0`). Protected by `CRON_SECRET`. pg_cron calls it every 15 minutes once the URL and secret are stored in Vault (migration applied; it does nothing until then). Row-to-input mapping moved to `packages/core/src/inputs.ts` so the screen and the job share it. API tests: 16; RLS suite: 18/18.
 - Not yet: deploying the API (needed before the schedule can reach it), showing stored recommendations and job runs in the app, settings UI for the new pricing limits, executing changes (Phase 4).
 
+## Phase 2 started (2026-12-05): cost import
+- **Import costs** screen (Inventory Batches → Import costs): choose a CSV (InventoryLab export or any spreadsheet saved as CSV), columns are matched automatically and can be changed, every row is checked with a plain reason and line number, unknown SKUs are flagged, preview with totals, one-click import with confirmation, recent imports with **Undo**. Sample file download.
+- Database computes landed cost itself and imports all-or-nothing (migration applied; RLS suite 24/24).
+- Core tests 48 (12 new for parsing and validation); a11y scan 53 checks (new: import page and its preview), 0 serious/critical.
+- Still waiting on Amazon: LWA, sync jobs, notifications. Excel import not built (save as CSV).
+
 ## Not done / proposed (not built)
 - Screens marked "Not built yet" in the app: Strategies, Aging Inventory, Clearance Center, Approval Center, Purchase Analysis, Reports, Amazon Integration.
-- Cost import (InventoryLab/CSV/Excel), any Amazon API call, jobs, emails, AI analysis.
+- Any Amazon API call, Excel import, emails, AI analysis.
 - Docker images were not built locally (no Docker daemon); the CI container job built and booted both on 2026-12-04 (all CI jobs green).
 
 ## Owner actions needed

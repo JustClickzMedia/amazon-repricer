@@ -42,7 +42,7 @@ seed.forEach(([title, brand, category, condition, price, cost, age, units, since
   });
   feeRows.push({ listing_id: id, at_price_cents: price, referral_fee_cents: Math.ceil((price * 15) / 100), fulfillment_fee_cents: category === 'Books' ? 322 : 412, other_fees_cents: 0, estimated_at: '2026-12-04T19:33:31Z' });
   market.push({ listing_id: id, captured_at: '2026-12-04T19:33:31Z', featured_offer_price_cents: featured, lowest_price_cents: featured - 150, we_hold_featured_offer: false });
-  listingRows.push({ id, price_cents: price, owner_min_price_cents: null, owner_max_price_cents: null, repricing_enabled: false, last_price_change_at: null });
+  listingRows.push({ id, seller_sku: sku, price_cents: price, owner_min_price_cents: null, owner_max_price_cents: null, repricing_enabled: false, last_price_change_at: null });
   batches.push({
     id: `10000000-0000-4000-8000-${String(i).padStart(12, '0')}`, listing_id: id, source: 'simulated',
     acquired_on: day(age + 7), available_on: day(age), quantity_purchased: units + 2, quantity_remaining: units,

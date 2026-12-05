@@ -57,6 +57,7 @@ const qr = `data:image/svg+xml;utf-8,${encodeURIComponent('<svg xmlns="http://ww
 async function fakeSupabase(route) {
   const url = route.request().url();
   const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+  if (url.includes('/rest/v1/cost_imports')) return json([{ id: 'imp-1', file_name: 'november-costs.csv', inserted_count: 4, filled_count: 1, created_at: '2026-12-01T15:00:00Z', undone_at: null }]);
   if (url.includes('/rest/v1/listing_overview')) return json(listings);
   if (url.includes('/rest/v1/listings?')) return json(listingRows);
   if (url.includes('/rest/v1/fee_estimates')) return json(feeRows);
@@ -72,13 +73,14 @@ async function fakeSupabase(route) {
 }
 
 // ---------- pages ----------
-const signedIn = ['dashboard', 'inventory', 'batches', 'removal-review', 'activity', 'settings', 'recommendations'];
+const signedIn = ['dashboard', 'inventory', 'batches', 'removal-review', 'activity', 'settings', 'recommendations', 'batches/import'];
 const cases = [
   { path: '/login', auth: null, title: 'Sign in · Repricer' },
   { path: '/accessibility', auth: null, title: 'Accessibility · Repricer' },
   { path: '/two-step', auth: enrolling, title: 'Two-step verification · Repricer' },
   ...signedIn.map((p) => ({ path: `/${p}`, auth: verified, title: null })),
   { path: '/removal-review', auth: verified, title: null, action: 'approve-dialog' },
+  { path: '/batches/import', auth: verified, title: null, action: 'import-preview' },
 ];
 
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -102,6 +104,12 @@ for (const scheme of ['light', 'dark']) {
       if (c.action === 'approve-dialog') {
         await page.getByRole('button', { name: 'Approve', exact: true }).first().click();
         await page.getByRole('dialog').waitFor();
+      }
+      if (c.action === 'import-preview') {
+        // A file with good rows, a bad row and an unknown SKU, so both tables render.
+        const csv = 'SKU,Qty,Cost,Date\nSIM-0001,2,3.50,11/20/2026\nSIM-0002,x,1.00,\nNOPE-1,1,1.00,\n';
+        await page.setInputFiles('#cost-file', { name: 'costs.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+        await page.getByRole('heading', { name: '3. Check and import' }).waitFor();
       }
 
       const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();

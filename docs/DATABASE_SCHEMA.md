@@ -15,7 +15,8 @@ Supabase project `giaxwgyrtmycpmvtxkfc` (us-east-1). Migrations in `supabase/mig
 | suppliers | Where stock was bought | owner |
 | products | ASIN catalog data | server |
 | listings | Seller SKU, condition, channel, price, owner min/max, execution mode | server; owner (settings fields) |
-| inventory_batches | Purchase lots: quantities, cost parts, landed unit cost, verified flag, protection date | owner / import |
+| inventory_batches | Purchase lots: quantities, cost parts, landed unit cost (computed by trigger), verified flag, protection date, `import_id` | owner / import |
+| cost_imports | One row per cost import: file name, counts, batches it filled, who and when, undone at/by | `import_cost_batches` / `undo_cost_import` |
 | inventory_snapshots | Available/reserved/inbound over time | server |
 | sales_daily | Units and revenue per SKU per day | server |
 | fee_estimates | Referral/fulfillment/other fees at a price | server |
@@ -38,6 +39,11 @@ Supabase project `giaxwgyrtmycpmvtxkfc` (us-east-1). Migrations in `supabase/mig
 - `removal_candidates_one_open_idx`: at most one pending suggestion per listing.
 - `price_change_history.idempotency_key` unique (no duplicate submissions).
 - `job_runs_one_running_idx`: no overlapping job runs.
+
+## Cost import (migration `20261205000200_cost_import.sql`)
+- Trigger `inventory_batches_compute_costs` (BEFORE INSERT/UPDATE of any cost part or quantity): `landed_unit_cost_cents = ceil(total ÷ quantity_purchased)` where total = purchase + tax + shipping + prep + labeling + inbound freight + other − discounts (same rule as `packages/core` `landedCost`); rejects discounts above the total; fills `protection_expires_on` from the org's protection days when empty.
+- `public.import_cost_batches(org_id, file_name, rows jsonb)`: SECURITY INVOKER, owner/admin only, one transaction. Each row's SKU must match exactly one listing. An existing batch with unknown cost (cost 0, not verified, units on hand) is filled; otherwise a new verified batch is inserted. Suppliers are created by name.
+- `public.undo_cost_import(import_id)`: deletes the batches the import inserted and resets the ones it filled to "cost unknown"; can run once.
 
 ## Scheduling (migration `20261205000100_reprice_schedule.sql`)
 - Extensions `pg_cron` (pg_catalog) and `pg_net` (extensions).

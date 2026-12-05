@@ -14,6 +14,8 @@ declare
   v_outsider uuid := gen_random_uuid();
   v_org uuid;
   v_cand uuid;
+  v_res jsonb;
+  v_batch uuid;
   n int;
   ok boolean;
   fails text := '';
@@ -40,6 +42,11 @@ begin
   update public.removal_candidates set status = 'approved' where id = v_cand;
   get diagnostics n = row_count;
   if n = 0 then passes := passes || 'outsider_cannot_approve '; else fails := fails || 'outsider_cannot_approve '; end if;
+  begin
+    perform public.import_cost_batches(v_org, 'x.csv', '[{"sku":"SIM-0001","quantity":1,"purchase_total_cents":100}]'::jsonb);
+    fails := fails || 'outsider_cannot_import ';
+  exception when others then passes := passes || 'outsider_cannot_import ';
+  end;
   execute 'reset role';
 
   -- Owner.
@@ -82,6 +89,34 @@ begin
     fails := fails || 'cron_trigger_not_callable ';
   exception when others then passes := passes || 'cron_trigger_not_callable ';
   end;
+  -- Cost import: fills the unknown-cost batch (SIM-0010) and adds a new batch (SIM-0001).
+  v_res := public.import_cost_batches(v_org, 'costs.csv',
+    '[{"sku":"SIM-0010","quantity":2,"purchase_total_cents":1500,"shipping_cents":101,"supplier":"Test Supplier"},
+      {"sku":"SIM-0001","quantity":3,"remaining":2,"purchase_total_cents":1000,"purchase_date":"2026-11-30"}]'::jsonb);
+  if (v_res->>'inserted')::int = 1 and (v_res->>'filled')::int = 1 then passes := passes || 'import_fill_and_insert ';
+  else fails := fails || 'import_fill_and_insert '; end if;
+  select bool_and(b.cost_verified and b.landed_unit_cost_cents = 801) into ok
+    from public.inventory_batches b join public.listings l on l.id = b.listing_id
+    where l.seller_sku = 'SIM-0010' and b.import_id = (v_res->>'import_id')::uuid;
+  if ok then passes := passes || 'import_landed_cost_server_side '; else fails := fails || 'import_landed_cost_server_side '; end if;
+  begin
+    perform public.import_cost_batches(v_org, 'bad.csv',
+      '[{"sku":"SIM-0002","quantity":1,"purchase_total_cents":500},{"sku":"NOPE-404","quantity":1,"purchase_total_cents":500}]'::jsonb);
+    fails := fails || 'import_all_or_nothing ';
+  exception when others then
+    select count(*) = 0 into ok from public.inventory_batches b join public.listings l on l.id = b.listing_id
+      where l.seller_sku = 'SIM-0002' and b.purchase_total_cents = 500;
+    if ok then passes := passes || 'import_all_or_nothing '; else fails := fails || 'import_all_or_nothing '; end if;
+  end;
+  insert into public.inventory_batches (org_id, listing_id, acquired_on, quantity_purchased, quantity_remaining, purchase_total_cents, landed_unit_cost_cents)
+    select org_id, id, current_date, 4, 4, 1000, 1 from public.listings where seller_sku = 'SIM-0003' returning id into v_batch;
+  select landed_unit_cost_cents = 250 into ok from public.inventory_batches where id = v_batch;
+  if ok then passes := passes || 'landed_cost_not_client_set '; else fails := fails || 'landed_cost_not_client_set '; end if;
+  v_res := public.undo_cost_import((v_res->>'import_id')::uuid);
+  select count(*) = 0 into ok from public.inventory_batches b join public.listings l on l.id = b.listing_id
+    where l.seller_sku = 'SIM-0010' and b.cost_verified;
+  if (v_res->>'deleted')::int = 1 and (v_res->>'reset')::int = 1 and ok then passes := passes || 'import_undo ';
+  else fails := fails || 'import_undo '; end if;
   update public.application_settings set operating_mode = 'autonomous' where org_id = v_org;
   select autonomous_authorized_by = v_owner and autonomous_authorized_at is not null into ok
     from public.application_settings where org_id = v_org;

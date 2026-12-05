@@ -1,5 +1,7 @@
 import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -24,12 +26,15 @@ interface BatchRow {
 
 @Component({
   selector: 'app-batches',
-  imports: [MatTableModule, MatSortModule, MatPaginatorModule, MatIconModule, CentsPipe, LabelPipe],
+  imports: [MatButtonModule, RouterLink, MatTableModule, MatSortModule, MatPaginatorModule, MatIconModule, CentsPipe, LabelPipe],
   template: `
     <header class="page-head">
       <h1>Inventory Batches</h1>
       <p class="muted">Each purchase lot keeps its own landed cost and protection date. A listing's floor follows its most expensive remaining batch.</p>
     </header>
+    <div class="page-actions">
+      <a mat-flat-button routerLink="/batches/import"><mat-icon aria-hidden="true">upload_file</mat-icon> Import costs</a>
+    </div>
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <div class="table-wrap" tabindex="0" role="region" aria-label="Batches table, scrolls">
       <table mat-table [dataSource]="source" matSort class="data-table" aria-label="Inventory batches">
