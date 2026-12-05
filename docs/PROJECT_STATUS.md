@@ -34,7 +34,8 @@ Phase 2 waits on Amazon, so the Amazon-independent core of Phase 3 was built fir
 - 20 new unit tests (core now 33).
 - **Repricing Recommendations screen (2026-12-05)**: read-only preview that runs the engine on the account's data (listings, batches, latest fee estimate and market snapshot, settings, lifecycle rules) and shows change/hold/skip, new price, lowest/highest allowed price, profit and ROI, and the reasons in plain English. Nothing is saved or sent to Amazon. Each item is judged as of its latest market snapshot (how the scheduled job will run it).
 - Engine fixes found through the preview: a clearance step could cut more than 3% (now capped, stopping at the featured offer), and clearance could step every hour (now at most once per 24 hours). Core tests: 36; web tests: 13.
-- Not yet: storing recommendations, the scheduled job endpoint, settings UI for the new pricing limits.
+- **Scheduled repricing job (2026-12-05)**: `POST /jobs/reprice` on the API runs the engine for every organization and stores actionable results (pending changes, blocked items) without churning identical rows; records each run in `job_runs`; refuses overlapping runs; never calls Amazon (`amazon_writes: 0`). Protected by `CRON_SECRET`. pg_cron calls it every 15 minutes once the URL and secret are stored in Vault (migration applied; it does nothing until then). Row-to-input mapping moved to `packages/core/src/inputs.ts` so the screen and the job share it. API tests: 16; RLS suite: 18/18.
+- Not yet: deploying the API (needed before the schedule can reach it), showing stored recommendations and job runs in the app, settings UI for the new pricing limits, executing changes (Phase 4).
 
 ## Not done / proposed (not built)
 - Screens marked "Not built yet" in the app: Strategies, Aging Inventory, Clearance Center, Approval Center, Purchase Analysis, Reports, Amazon Integration.

@@ -39,5 +39,11 @@ Supabase project `giaxwgyrtmycpmvtxkfc` (us-east-1). Migrations in `supabase/mig
 - `price_change_history.idempotency_key` unique (no duplicate submissions).
 - `job_runs_one_running_idx`: no overlapping job runs.
 
+## Scheduling (migration `20261205000100_reprice_schedule.sql`)
+- Extensions `pg_cron` (pg_catalog) and `pg_net` (extensions).
+- `private.trigger_reprice_job()`: reads `reprice_job_url` and `cron_secret` from Vault and POSTs to the API with a bearer token; returns null (does nothing) until both exist or if the URL is not HTTPS. Not callable by users.
+- `cron.job` `reprice-every-15-min`: `*/15 * * * *` → `select private.trigger_reprice_job()`.
+- The job stores only actionable results in `repricing_recommendations` (`pending` price changes, `blocked` items needing the owner); identical open rows are kept, changed ones are set to `expired`.
+
 ## Entity relationships
 organizations 1─* seller_accounts 1─* listings *─1 products; listings 1─* inventory_batches *─1 suppliers; listings 1─* {inventory_snapshots, sales_daily, fee_estimates, pricing_snapshots, repricing_recommendations, price_change_history, removal_candidates}; repricing_recommendations 1─* price_change_history.

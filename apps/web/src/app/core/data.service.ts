@@ -94,39 +94,8 @@ export interface AppSettings {
   safety_buffer_bps?: number;
 }
 
-export interface FeeEstimate {
-  listing_id: string;
-  at_price_cents: number;
-  referral_fee_cents: number;
-  fulfillment_fee_cents: number;
-  other_fees_cents: number;
-  estimated_at: string;
-}
-
-export interface PricingSnapshot {
-  listing_id: string;
-  captured_at: string;
-  featured_offer_price_cents: number | null;
-  lowest_price_cents: number | null;
-  we_hold_featured_offer: boolean | null;
-}
-
-export interface ListingPricingRow {
-  id: string;
-  price_cents: number | null;
-  owner_min_price_cents: number | null;
-  owner_max_price_cents: number | null;
-  repricing_enabled: boolean;
-  last_price_change_at: string | null;
-}
-
-export interface LifecycleRuleRow {
-  stage: string;
-  scope: string;
-  min_age_days: number;
-  max_age_days: number | null;
-  min_roi_bps: number | null;
-}
+export type { FeeEstimateRow as FeeEstimate, PricingSnapshotRow as PricingSnapshot, ListingPricingRow, LifecycleRuleRow } from '@repricer/core';
+import type { FeeEstimateRow as FeeEstimate, PricingSnapshotRow as PricingSnapshot, ListingPricingRow, LifecycleRuleRow } from '@repricer/core';
 
 export interface AuditEntry {
   id: number;
