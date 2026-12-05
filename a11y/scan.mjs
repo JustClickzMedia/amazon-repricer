@@ -5,6 +5,8 @@
 //   * a descriptive page title
 //   * no page-level horizontal scrolling at 320px (data tables scroll inside their own box)
 //   * "Skip to main content" is the first Tab stop
+//   * pages are served with the production Content-Security-Policy from vercel.json, and the
+//     global stylesheet must actually apply under it (no CSP-blocked inline script tricks)
 // Usage: npm run build -w packages/core && npm run build -w apps/web && npm run a11y
 // Set CHROME_PATH to use an installed Chrome/Chromium.
 import { createServer } from 'node:http';
@@ -19,6 +21,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, '..', 'apps', 'web', 'dist', 'web', 'browser');
 const REF = 'a11yscan';
 const SUPABASE = `https://${REF}.supabase.co`;
+// Production CSP (vercel.json), so anything the policy would block in production fails here too.
+const vercel = JSON.parse(await readFile(join(here, '..', 'vercel.json'), 'utf8'));
+const CSP = vercel.headers.flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy').value;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.json': 'application/json' };
 
 // ---------- static server with SPA fallback ----------
@@ -35,7 +40,7 @@ const server = createServer(async (req, res) => {
   } catch {
     file = join(dist, 'index.html');
   }
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-security-policy': CSP });
   res.end(await readFile(file));
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -97,6 +102,7 @@ for (const scheme of ['light', 'dark']) {
       const label = `${c.path}${c.action ? ` (${c.action})` : ''} [${scheme}, ${width}px]`;
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => { if (m.type() === 'error' && /Content Security Policy/i.test(m.text())) errors.push(m.text()); });
       await page.goto(base + c.path, { waitUntil: 'networkidle' });
       await page.waitForSelector('#main-content', { timeout: 10_000 }).catch(() => errors.push('no #main-content landmark'));
       await page.waitForTimeout(400);
@@ -116,6 +122,12 @@ for (const scheme of ['light', 'dark']) {
       for (const v of result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')) {
         failures.push(`${label}: ${v.id} (${v.impact}) – ${v.help} – ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
       }
+
+      // The global stylesheet must be active (not left as media="print" by a blocked onload swap).
+      const cssOff = await page.evaluate(() => [...document.styleSheets].some((s) => s.href && /styles-.*\.css$/.test(s.href) && s.media.mediaText === 'print'));
+      if (cssOff) failures.push(`${label}: global stylesheet is not applied (media=print left in place)`);
+      const cspErrors = errors.filter((e) => /Content Security Policy/i.test(e));
+      if (cspErrors.length) failures.push(`${label}: CSP violation: ${cspErrors[0]}`);
 
       const title = await page.title();
       if (c.title ? title !== c.title : !/ · Repricer$/.test(title) || title === 'Repricer') failures.push(`${label}: weak page title "${title}"`);

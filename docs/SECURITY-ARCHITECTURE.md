@@ -107,6 +107,8 @@ Last reviewed: 2026-12-04 (Phase 1).
 
 - **2026-12-05** M-2 (upload validation) closed by the cost import design above: no file storage (so no bucket), browser-side text check and limits, row validation in core (tested), and server-side re-validation and landed-cost computation. Advisors: security 0 findings; performance INFO only. RLS suite 24/24 live (new: outsider cannot import, import fills unknown costs and inserts new batches, landed cost computed server-side, an unknown SKU rolls back the whole import, a client-sent landed cost is ignored, undo). Rolled back.
 
+- **2026-12-05** Production site (www.repriceright.com) rendered unstyled: Angular's critical-CSS inlining loads the global stylesheet as `media="print"` and switches it on with an inline script, which our CSP (`script-src 'self'`) correctly blocks. Fixed by turning off `inlineCritical` in `apps/web/angular.json` (the stylesheet is now a normal `<link>`), not by loosening the CSP. The a11y scan now serves pages with the production CSP from `vercel.json` and fails on any CSP violation or an unapplied global stylesheet; it reproduced the bug before the fix and passes after.
+
 ## 5. Standing practice
 - Every migration: `apply_migration` → `get_advisors` → RLS suite → update docs.
 - After any AI-generated UI change, run the self-hosting audit: "Host all fonts, icon libraries, scripts and stylesheets locally… list anything else that still sends visitors' data to a third party before consent." Log findings here.
