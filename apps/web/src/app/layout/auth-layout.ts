@@ -3,19 +3,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { APP_CONFIG } from '../core/app-config';
 import { ThemeService } from '../core/theme.service';
+import { BrandLogo } from './brand-logo';
 
 /** Frame for signed-out pages (sign-in, two-step): top bar, centered content, footer. */
 @Component({
   selector: 'app-auth-layout',
-  imports: [MatIconModule, RouterLink],
+  imports: [MatIconModule, RouterLink, BrandLogo],
   template: `
     <div class="auth-frame">
       <header class="auth-topbar">
         <div class="auth-topbar-inner">
-          <a class="brand" routerLink="/login">
-            <span class="brand-mark"><mat-icon aria-hidden="true">sell</mat-icon></span>
-            <span>Repricer</span>
-          </a>
+          <a class="brand" routerLink="/login"><app-brand-logo /></a>
           <div class="auth-topbar-actions">
             @if (config.environmentLabel) { <span class="env-chip">{{ config.environmentLabel }}</span> }
             <button type="button" class="icon-button" (click)="theme.cycle()" [attr.aria-label]="themeLabel()" [title]="themeLabel()">
@@ -30,7 +28,7 @@ import { ThemeService } from '../core/theme.service';
       <footer class="auth-bottom">
         <div class="auth-bottom-inner">
           <a class="footer-link" routerLink="/accessibility"><mat-icon aria-hidden="true">accessibility_new</mat-icon> Accessibility</a>
-          <span class="muted small">Single-operator private workspace</span>
+          <span class="muted small">Smart repricing for online sellers · Single-operator private workspace</span>
         </div>
       </footer>
     </div>

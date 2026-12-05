@@ -80,9 +80,9 @@ async function fakeSupabase(route) {
 // ---------- pages ----------
 const signedIn = ['dashboard', 'inventory', 'batches', 'removal-review', 'activity', 'settings', 'recommendations', 'batches/import'];
 const cases = [
-  { path: '/login', auth: null, title: 'Sign in · Repricer' },
-  { path: '/accessibility', auth: null, title: 'Accessibility · Repricer' },
-  { path: '/two-step', auth: enrolling, title: 'Two-step verification · Repricer' },
+  { path: '/login', auth: null, title: 'Sign in · RepriceRight' },
+  { path: '/accessibility', auth: null, title: 'Accessibility · RepriceRight' },
+  { path: '/two-step', auth: enrolling, title: 'Two-step verification · RepriceRight' },
   ...signedIn.map((p) => ({ path: `/${p}`, auth: verified, title: null })),
   { path: '/removal-review', auth: verified, title: null, action: 'approve-dialog' },
   { path: '/batches/import', auth: verified, title: null, action: 'import-preview' },
@@ -130,7 +130,7 @@ for (const scheme of ['light', 'dark']) {
       if (cspErrors.length) failures.push(`${label}: CSP violation: ${cspErrors[0]}`);
 
       const title = await page.title();
-      if (c.title ? title !== c.title : !/ · Repricer$/.test(title) || title === 'Repricer') failures.push(`${label}: weak page title "${title}"`);
+      if (c.title ? title !== c.title : !/ · RepriceRight$/.test(title) || title === 'RepriceRight') failures.push(`${label}: weak page title "${title}"`);
 
       if (width === 320 && !c.action) {
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

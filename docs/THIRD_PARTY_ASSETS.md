@@ -12,6 +12,14 @@ None. The browser contacts only the app's own origin and the Supabase project (`
 | Inter (variable) | `@fontsource-variable/inter` | SIL Open Font License 1.1 | Yes |
 | Material Symbols Outlined | `material-symbols` | Apache License 2.0 | Yes |
 
+## Brand artwork (owner-supplied)
+| Asset | Files | Source | Commercial use |
+| --- | --- | --- | --- |
+| RepriceRight logo (light and dark-lettering versions, tagline removed for small sizes) | `apps/web/public/brand/logo-*.png` | Supplied by the owner (Elliottz LLC), 2026-12-05 | Owner's own brand artwork. If it was made with an AI image tool or a designer, keep that tool's or contract's commercial-use terms on file. |
+| RepriceRight icon (favicon, app icons) | `apps/web/public/favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `brand/mark-64.png` | Same | Same |
+
+All brand files are self-hosted (no CDN). The dark-mode version only changes the navy lettering to light; the icon is unchanged.
+
 ## Main libraries
 
 | Package | License | Use |
