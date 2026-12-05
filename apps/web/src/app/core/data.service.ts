@@ -95,7 +95,17 @@ export interface AppSettings {
 }
 
 export type { FeeEstimateRow as FeeEstimate, PricingSnapshotRow as PricingSnapshot, ListingPricingRow, LifecycleRuleRow } from '@repricer/core';
+import type { CostImportRow } from '@repricer/core';
 import type { FeeEstimateRow as FeeEstimate, PricingSnapshotRow as PricingSnapshot, ListingPricingRow, LifecycleRuleRow } from '@repricer/core';
+
+export interface CostImport {
+  id: string;
+  file_name: string;
+  inserted_count: number;
+  filled_count: number;
+  created_at: string;
+  undone_at: string | null;
+}
 
 export interface AuditEntry {
   id: number;
@@ -194,6 +204,42 @@ export class DataService {
       listings: listingMap,
       rules: Array.isArray(rules.data) ? (rules.data as LifecycleRuleRow[]) : [],
     };
+  }
+
+  /** Seller SKUs in the account, for matching an import file before it is sent. */
+  async skus(): Promise<Set<string>> {
+    const { data, error } = await this.db.from('listings').select('seller_sku').limit(20000);
+    if (error) this.fail('load SKUs', error);
+    return new Set(((data ?? []) as Array<{ seller_sku: string }>).map((r) => r.seller_sku));
+  }
+
+  /** Imports cost rows in one transaction (database re-validates and computes landed cost). */
+  async importCosts(orgId: string, fileName: string, rows: CostImportRow[]): Promise<{ import_id: string; inserted: number; filled: number }> {
+    const payload = rows.map((r) => ({
+      sku: r.sku, quantity: r.quantity, remaining: r.remaining, purchase_total_cents: r.purchaseTotalCents,
+      sales_tax_cents: r.salesTaxCents, shipping_cents: r.shippingCents, prep_cents: r.prepCents, labeling_cents: r.labelingCents,
+      inbound_freight_cents: r.inboundFreightCents, other_cents: r.otherCents, discounts_cents: r.discountsCents,
+      purchase_date: r.purchaseDate, supplier: r.supplier, notes: r.notes,
+    }));
+    const { data, error } = await this.db.rpc('import_cost_batches', { p_org_id: orgId, p_file_name: fileName, p_rows: payload });
+    if (error) this.fail('import costs', error);
+    return data as { import_id: string; inserted: number; filled: number };
+  }
+
+  async costImports(limit = 20): Promise<CostImport[]> {
+    const { data, error } = await this.db
+      .from('cost_imports')
+      .select('id, file_name, inserted_count, filled_count, created_at, undone_at')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) this.fail('load imports', error);
+    return (data ?? []) as CostImport[];
+  }
+
+  async undoCostImport(id: string): Promise<{ deleted: number; reset: number }> {
+    const { data, error } = await this.db.rpc('undo_cost_import', { p_import_id: id });
+    if (error) this.fail('undo import', error);
+    return data as { deleted: number; reset: number };
   }
 
   async loadSettings(): Promise<AppSettings | null> {

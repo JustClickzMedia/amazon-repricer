@@ -20,7 +20,7 @@ Last reviewed: 2026-12-04 (Phase 1).
   - `guard_removal_decision`: users can only move pending → approved/denied, the decider and time are stamped server-side, decisions are final, and submission states are server-only.
   - `guard_settings`: only the owner can enable autonomous mode, and the authorization is stamped.
 - `anon` has no table privileges.
-- RLS regression suite: `supabase/tests/rls_regression.sql` (18 checks across owner, outsider, anon and the server job path) must print `RLS_SUITE PASS` after every migration.
+- RLS regression suite: `supabase/tests/rls_regression.sql` (24 checks across owner, outsider, anon, cost import and the server job path) must print `RLS_SUITE PASS` after every migration.
 - Recommendations are server-write only: members can read them; users cannot insert (checked by the suite).
 
 ### Input validation & injection
@@ -28,7 +28,7 @@ Last reviewed: 2026-12-04 (Phase 1).
 - Database CHECK constraints cover prices > 0, quantities, bps ranges and ASIN format; money is bigint cents.
 - Settings form validates ranges client-side; the DB re-validates with CHECK constraints.
 - CSV export neutralizes formula injection (`= + - @ tab CR` prefixed with `'`) (`apps/web/src/app/core/csv.ts`, tested).
-- CSV/Excel **import** (Phase 2) must use a schema validator, size limit, MIME allowlist and magic-byte check → open item M-2.
+- **Cost import** (`packages/core/src/cost-import.ts`, `pages/cost-import.ts`, migration `…_cost_import.sql`): the file is read in the browser and never uploaded or stored; `.csv` only, 5 MB and 5,000-row limits, rejected if it contains NUL bytes or is not valid UTF-8 (the CSV equivalent of a magic-byte check); every row is validated (amounts, dates, quantities, SKU length) before sending. The database re-validates in `import_cost_batches` (SECURITY INVOKER, so RLS applies; explicit owner/admin check; unknown SKU, future date, zero cost or bad quantities abort the whole import) and **computes landed cost itself** in the `inventory_batches_compute_costs` trigger, ignoring any value the client sends. Every import is logged in `cost_imports` (audited) and can be undone. Excel files are not accepted yet (no parser library added).
 
 ### Secrets
 - `.env` is gitignored; `.env.example` lists every variable. API env is validated by Zod and error messages name variables, never values (`apps/api/src/env.ts`).
@@ -82,7 +82,6 @@ Last reviewed: 2026-12-04 (Phase 1).
 
 ### Medium
 - **M-1 API JWT verification** for the first authenticated route (Phase 2). _Fix:_ verify with Supabase JWKS; reject the anon role; add tests.
-- **M-2 Upload validation** for cost imports (Phase 2). _Fix:_ Zod row schema, 5 MB limit, CSV/XLSX MIME allowlist, magic-byte check, private bucket.
 - **M-3 Data retention job.** _Fix:_ scheduled cleanup endpoint plus a pg_cron schedule (Phase 6).
 - **M-4 Cross-tenant foreign-key consistency.** Child rows' `org_id` is not yet enforced to match the parent's. Fine for a single tenant. _Fix:_ composite FKs `(id, org_id)` before any multi-tenant use.
 
@@ -105,6 +104,8 @@ Last reviewed: 2026-12-04 (Phase 1).
 - **2026-12-04** Web build scanned: no CDN URLs; the only secret-pattern matches are the app's own guard strings and a library constant, not keys.
 
 - **2026-12-05** Scheduled repricing job and pg_cron schedule (`…_reprice_schedule.sql`): security advisor 0 findings; performance advisor only INFO "unused index" (no traffic yet). RLS suite 18/18 pass live (new: recommendations server-only, trigger function not callable by users, job write pattern, no overlapping runs, scheduler is a no-op until configured, schedule present). Rolled back.
+
+- **2026-12-05** M-2 (upload validation) closed by the cost import design above: no file storage (so no bucket), browser-side text check and limits, row validation in core (tested), and server-side re-validation and landed-cost computation. Advisors: security 0 findings; performance INFO only. RLS suite 24/24 live (new: outsider cannot import, import fills unknown costs and inserts new batches, landed cost computed server-side, an unknown SKU rolls back the whole import, a client-sent landed cost is ignored, undo). Rolled back.
 
 ## 5. Standing practice
 - Every migration: `apply_migration` → `get_advisors` → RLS suite → update docs.
