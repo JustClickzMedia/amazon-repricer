@@ -92,6 +92,8 @@ Some dependencies are deliberate and are not about hosting. Each has a documente
 
 **Headers:** API in code (`apps/api/src/app.ts`). Web: `apps/web/Caddyfile` (portable) and `vercel.json` (Vercel), kept identical.
 
+**Entry points:** `apps/api/src/main.ts` (long-running Node server, Docker) and `apps/api/src/index.ts` (default-export fetch handler for serverless hosts, used by Vercel). Both call the same `createApp`; neither imports a host SDK. `apps/api/vercel.json` only holds build commands and the region.
+
 **Scheduled work:** `POST /jobs/reprice` (every 15 minutes), a plain HTTP endpoint protected by `CRON_SECRET`. Triggered by Supabase pg_cron + pg_net (URL and token in Vault); any other scheduler can call it instead (see docs/DEPLOYMENT.md).
 
 **Vercel-specific settings a new host must replace:** `vercel.json` (build command, output directory, SPA rewrite, headers). On other hosts use the web Dockerfile/Caddyfile.
