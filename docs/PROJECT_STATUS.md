@@ -27,9 +27,16 @@ Last updated: 2026-12-04
 - Shared WCAG 2.2 AA standard ported (`docs/ACCESSIBILITY.md`). Skip link, landmarks, page titles, strong focus indicators, idle sign-out warning with Stay signed in, dashboard chart as a real table, error and status announcements, reduced motion, public accessibility statement.
 - axe-core scan (`npm run a11y`, CI job `accessibility`): 45 checks, 0 serious or critical issues (first run found 9 distinct issues; all fixed).
 
+## Phase 3 started early (2026-12-04): pricing engine core
+Phase 2 waits on Amazon, so the Amazon-independent core of Phase 3 was built first (owner requirement: hands-off repricing, D-017).
+- `packages/core/src/profit.ts`: fee model (tiered/whole/minimum referral, fixed fees), net profit, ROI and margin, exact minimum price for a target ROI.
+- `packages/core/src/pricing.ts`: `priceListing` (floor, ceiling, target, change/hold/skip with reasons) enforcing guardrails 1–5, 11, 12 and 15. Rules in docs/REPRICING_RULES.md.
+- 20 new unit tests (core now 33).
+- Not yet: storing recommendations, the scheduled job endpoint, the Repricing Recommendations screen, settings UI for the new pricing settings.
+
 ## Not done / proposed (not built)
 - Screens marked "Not built yet" in the app: Repricing Recommendations, Strategies, Aging Inventory, Clearance Center, Approval Center, Purchase Analysis, Reports, Amazon Integration.
-- Cost import (InventoryLab/CSV/Excel), any Amazon API call, pricing engine, jobs, emails, AI analysis.
+- Cost import (InventoryLab/CSV/Excel), any Amazon API call, jobs, emails, AI analysis.
 - Docker images were not built locally (no Docker daemon); the CI container job built and booted both on 2026-12-04 (all CI jobs green).
 
 ## Owner actions needed
