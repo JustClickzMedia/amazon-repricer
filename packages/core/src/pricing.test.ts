@@ -159,6 +159,33 @@ describe('pricing engine guardrails', () => {
     expect(d.reasons).toContain('clearance_step');
   });
 
+  it('never cuts more than the clearance step, even when the featured offer is far lower', () => {
+    const d = priceListing(input({
+      batches: [{ remainingUnits: 4, landedUnitCostCents: 250, costVerified: true, ageDays: 95 }],
+      currentPriceCents: 899,
+      market: { featuredOfferPriceCents: 749, lowestPriceCents: 599, weHoldFeaturedOffer: false, observedAt: minutesAgo(1) },
+    }));
+    expect(d.newPriceCents).toBe(899 - 26); // 3% of 899 = 26.97 → 26
+  });
+
+  it('stops at the featured offer when it is within one clearance step', () => {
+    const d = priceListing(input({
+      batches: [{ remainingUnits: 4, landedUnitCostCents: 250, costVerified: true, ageDays: 95 }],
+      currentPriceCents: 1000,
+      market: { featuredOfferPriceCents: 990, lowestPriceCents: 950, weHoldFeaturedOffer: false, observedAt: minutesAgo(1) },
+    }));
+    expect(d.newPriceCents).toBe(990);
+  });
+
+  it('takes at most one clearance step per day', () => {
+    const old = [{ remainingUnits: 2, landedUnitCostCents: 300, costVerified: true, ageDays: 100 }];
+    const recent = priceListing(input({ batches: old, market: null, lastPriceChangeAt: minutesAgo(180) }));
+    expect(recent.action).toBe('hold');
+    expect(recent.reasons[0]).toBe('clearance_daily_limit');
+    const nextDay = priceListing(input({ batches: old, market: null, lastPriceChangeAt: minutesAgo(25 * 60) }));
+    expect(nextDay.action).toBe('change');
+  });
+
   it('holds liquidation-review stock for the owner', () => {
     const d = priceListing(input({ batches: [{ remainingUnits: 2, landedUnitCostCents: 300, costVerified: true, ageDays: 200 }] }));
     expect(d.action).toBe('hold');

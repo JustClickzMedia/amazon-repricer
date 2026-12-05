@@ -45,7 +45,7 @@ Other defaults: protection period 90 days; maximum cut 3% per daily clearance re
 4. **Floor** = lowest price meeting that ROI, raised to the owner minimum if higher (guardrail 4). **Ceiling** = owner maximum, or the reference price + 25%; if the owner maximum is below the floor, the floor wins and the item is flagged.
 5. Price below the floor → **raise to the floor now** (safe direction; no cooldown or step limit).
 6. 181+ days (liquidation review) → hold for the owner.
-7. Target: profit stages and capital protection **match the featured offer**; clearance stages **step down** by at most 3% (and no lower than the featured offer requires). Clamped to floor and ceiling.
+7. Target: profit stages and capital protection **match the featured offer**; clearance stages **step down** by at most 3%, stopping at the featured offer if it is within that step, and **at most once per 24 hours**. Clamped to floor and ceiling.
 8. No market data → hold (except a time-based clearance step); **stale data never drives a cut** (guardrail 5); inside the 60-minute **cooldown** → hold; each change is capped at **10%** of the current price.
 
 The floor and ceiling are also what the app pushes to Amazon Automate Pricing as min/max on SKUs Amazon executes (D-003).

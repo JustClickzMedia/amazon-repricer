@@ -18,6 +18,9 @@ const day = (offset) => new Date(Date.UTC(2026, 11, 4) - offset * 86_400_000).to
 export const listings = [];
 export const batches = [];
 export const candidates = [];
+export const feeRows = [];
+export const market = [];
+export const listingRows = [];
 
 seed.forEach(([title, brand, category, condition, price, cost, age, units, since, featured, sellers, known], idx) => {
   const i = idx + 1;
@@ -37,6 +40,9 @@ seed.forEach(([title, brand, category, condition, price, cost, age, units, since
     units_7d: 0, units_30d: since !== null && since < 30 ? 4 : 0, units_60d: 0, units_90d: 0,
     est_profit_cents: profit, est_roi_bps: known ? Math.trunc((profit * 10000) / cost) : null,
   });
+  feeRows.push({ listing_id: id, at_price_cents: price, referral_fee_cents: Math.ceil((price * 15) / 100), fulfillment_fee_cents: category === 'Books' ? 322 : 412, other_fees_cents: 0, estimated_at: '2026-12-04T19:33:31Z' });
+  market.push({ listing_id: id, captured_at: '2026-12-04T19:33:31Z', featured_offer_price_cents: featured, lowest_price_cents: featured - 150, we_hold_featured_offer: false });
+  listingRows.push({ id, price_cents: price, owner_min_price_cents: null, owner_max_price_cents: null, repricing_enabled: false, last_price_change_at: null });
   batches.push({
     id: `10000000-0000-4000-8000-${String(i).padStart(12, '0')}`, listing_id: id, source: 'simulated',
     acquired_on: day(age + 7), available_on: day(age), quantity_purchased: units + 2, quantity_remaining: units,

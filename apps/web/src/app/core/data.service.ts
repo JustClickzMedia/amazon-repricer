@@ -91,6 +91,41 @@ export interface AppSettings {
   removal_deny_snooze_days: number;
   removal_include_protected: boolean;
   removal_default_type: RemovalType;
+  safety_buffer_bps?: number;
+}
+
+export interface FeeEstimate {
+  listing_id: string;
+  at_price_cents: number;
+  referral_fee_cents: number;
+  fulfillment_fee_cents: number;
+  other_fees_cents: number;
+  estimated_at: string;
+}
+
+export interface PricingSnapshot {
+  listing_id: string;
+  captured_at: string;
+  featured_offer_price_cents: number | null;
+  lowest_price_cents: number | null;
+  we_hold_featured_offer: boolean | null;
+}
+
+export interface ListingPricingRow {
+  id: string;
+  price_cents: number | null;
+  owner_min_price_cents: number | null;
+  owner_max_price_cents: number | null;
+  repricing_enabled: boolean;
+  last_price_change_at: string | null;
+}
+
+export interface LifecycleRuleRow {
+  stage: string;
+  scope: string;
+  min_age_days: number;
+  max_age_days: number | null;
+  min_roi_bps: number | null;
 }
 
 export interface AuditEntry {
@@ -151,6 +186,45 @@ export class DataService {
     if (decision === 'denied') patch['deny_reason'] = denyReason?.slice(0, 500) || null;
     const { error } = await this.db.from('removal_candidates').update(patch).eq('id', id).eq('status', 'pending');
     if (error) this.fail('save the decision', error);
+  }
+
+  /** Newest row per listing from a table ordered newest first. */
+  private latestPerListing<T extends { listing_id: string }>(rows: unknown): Map<string, T> {
+    const map = new Map<string, T>();
+    for (const r of Array.isArray(rows) ? (rows as T[]) : []) if (!map.has(r.listing_id)) map.set(r.listing_id, r);
+    return map;
+  }
+
+  /** Everything the pricing preview needs besides listings and batches. Read-only. */
+  async pricingInputs(): Promise<{
+    fees: Map<string, FeeEstimate>;
+    market: Map<string, PricingSnapshot>;
+    listings: Map<string, ListingPricingRow>;
+    rules: LifecycleRuleRow[];
+  }> {
+    const [fees, market, listings, rules] = await Promise.all([
+      this.db.from('fee_estimates')
+        .select('listing_id, at_price_cents, referral_fee_cents, fulfillment_fee_cents, other_fees_cents, estimated_at')
+        .order('estimated_at', { ascending: false }).limit(5000),
+      this.db.from('pricing_snapshots')
+        .select('listing_id, captured_at, featured_offer_price_cents, lowest_price_cents, we_hold_featured_offer')
+        .order('captured_at', { ascending: false }).limit(5000),
+      this.db.from('listings')
+        .select('id, price_cents, owner_min_price_cents, owner_max_price_cents, repricing_enabled, last_price_change_at')
+        .limit(5000),
+      this.db.from('lifecycle_rules').select('stage, scope, min_age_days, max_age_days, min_roi_bps').eq('scope', 'global').order('min_age_days'),
+    ]);
+    for (const [label, r] of [['load fee estimates', fees], ['load market prices', market], ['load listings', listings], ['load lifecycle rules', rules]] as const) {
+      if (r.error) this.fail(label, r.error);
+    }
+    const listingMap = new Map<string, ListingPricingRow>();
+    for (const l of Array.isArray(listings.data) ? (listings.data as ListingPricingRow[]) : []) listingMap.set(l.id, l);
+    return {
+      fees: this.latestPerListing<FeeEstimate>(fees.data),
+      market: this.latestPerListing<PricingSnapshot>(market.data),
+      listings: listingMap,
+      rules: Array.isArray(rules.data) ? (rules.data as LifecycleRuleRow[]) : [],
+    };
   }
 
   async loadSettings(): Promise<AppSettings | null> {

@@ -18,6 +18,8 @@ export interface PricingSettings {
   uncertainCostBufferBps: number;
   /** Max price cut in one clearance step (300 = 3%). */
   maxClearanceCutBps: number;
+  /** Hours between clearance steps on the same SKU (24 = one step per day). */
+  clearanceIntervalHours: number;
   /** Max price change in one run, either direction (1000 = 10%). Raises to the floor are exempt. */
   maxStepBps: number;
   /** Minutes between automated changes to the same SKU. */
@@ -34,6 +36,7 @@ export const DEFAULT_PRICING_SETTINGS: PricingSettings = {
   maxLossBps: 3000,
   uncertainCostBufferBps: 200,
   maxClearanceCutBps: 300,
+  clearanceIntervalHours: 24,
   maxStepBps: 1000,
   cooldownMinutes: 60,
   maxMarketDataAgeMinutes: 60,
@@ -90,6 +93,7 @@ export type PricingReason =
   | 'at_target'
   | 'match_featured_offer'
   | 'clearance_step'
+  | 'clearance_daily_limit'
   | 'held_featured_offer';
 
 export interface PricingDecision {
@@ -217,9 +221,15 @@ export function priceListing(input: PricingInput): PricingDecision {
   const clearance =
     stageRule.stage === 'controlled_clearance' || stageRule.stage === 'aggressive_clearance' || stageRule.stage === 'capital_recovery';
   if (clearance) {
+    // Step down at most maxClearanceCutBps, and no further than the featured
+    // offer when that is already below the current price.
     const stepDown = current - bps(current, s.maxClearanceCutBps);
-    target = featured !== null ? Math.min(featured, stepDown) : stepDown;
+    target = featured !== null && featured < current ? Math.max(featured, stepDown) : stepDown;
     why = 'clearance_step';
+    const sinceChange = input.lastPriceChangeAt === null ? Infinity : input.asOf.getTime() - input.lastPriceChangeAt.getTime();
+    if (target < current && sinceChange < s.clearanceIntervalHours * 60 * MINUTE_MS) {
+      return result('hold', Math.max(target, floor), current, ['clearance_daily_limit', why]);
+    }
   } else if (featured !== null) {
     target = featured;
     why = market!.weHoldFeaturedOffer && featured === current ? 'held_featured_offer' : 'match_featured_offer';
