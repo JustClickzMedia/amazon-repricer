@@ -13,7 +13,7 @@ import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
-import { audit, batches, candidates, listings, settings } from './fixtures.mjs';
+import { audit, batches, candidates, feeRows, listingRows, listings, market, settings } from './fixtures.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, '..', 'apps', 'web', 'dist', 'web', 'browser');
@@ -58,6 +58,10 @@ async function fakeSupabase(route) {
   const url = route.request().url();
   const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   if (url.includes('/rest/v1/listing_overview')) return json(listings);
+  if (url.includes('/rest/v1/listings?')) return json(listingRows);
+  if (url.includes('/rest/v1/fee_estimates')) return json(feeRows);
+  if (url.includes('/rest/v1/pricing_snapshots')) return json(market);
+  if (url.includes('/rest/v1/lifecycle_rules')) return json([]);
   if (url.includes('/rest/v1/removal_candidates')) return json(url.includes('status=eq.pending') ? candidates : []);
   if (url.includes('/rest/v1/application_settings')) return json(settings);
   if (url.includes('/rest/v1/inventory_batches')) return json(batches);
