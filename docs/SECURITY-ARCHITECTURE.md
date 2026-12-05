@@ -20,7 +20,8 @@ Last reviewed: 2026-12-04 (Phase 1).
   - `guard_removal_decision`: users can only move pending → approved/denied, the decider and time are stamped server-side, decisions are final, and submission states are server-only.
   - `guard_settings`: only the owner can enable autonomous mode, and the authorization is stamped.
 - `anon` has no table privileges.
-- RLS regression suite: `supabase/tests/rls_regression.sql` (12 checks across owner, outsider and anon) must print `RLS_SUITE PASS` after every migration.
+- RLS regression suite: `supabase/tests/rls_regression.sql` (18 checks across owner, outsider, anon and the server job path) must print `RLS_SUITE PASS` after every migration.
+- Recommendations are server-write only: members can read them; users cannot insert (checked by the suite).
 
 ### Input validation & injection
 - Supabase client uses parameterized PostgREST queries only; no SQL is built from strings.
@@ -34,12 +35,16 @@ Last reviewed: 2026-12-04 (Phase 1).
 - Browser config (`config.json`) is public-only. Both the generator and the app refuse a `service_role` or `sb_secret_` key.
 - SP-API LWA secrets will live only on the server (Supabase Vault or host secret store); never in the browser, logs or AI prompts. They rotate every 180 days; the app will track the deadline.
 - `SPAPI_LIVE_WRITES_ENABLED` defaults to false and cannot be enabled in tests (guardrail 9).
+- **Secret key use (justified):** the scheduled job (`apps/api/src/jobs/supabase-store.ts`) uses `SUPABASE_SECRET_KEY` because it acts for every organization with no signed-in user. It bypasses RLS, so every query filters by `org_id` explicitly; it reads only pricing inputs and writes only `repricing_recommendations` and `job_runs`.
+- **Job endpoints** (`POST /jobs/reprice`) require `Authorization: Bearer <CRON_SECRET>` (32+ chars), compared in constant time (`bearerMatches` in `apps/api/src/app.ts`). Missing secret → 503 (fails closed). Responses carry counts only, no listing data.
+- **Scheduler secrets** (the job URL and the same `CRON_SECRET`) live in Supabase Vault (`reprice_job_url`, `cron_secret`), read at call time by `private.trigger_reprice_job()` (SECURITY DEFINER, `search_path = ''`, execute revoked from public/anon/authenticated). It only calls `https://` URLs and does nothing until both secrets exist.
 
 ### Payments
 - Not applicable (no payments in this app). Revisit if it becomes SaaS.
 
 ### Rate limiting
 - SP-API calls will go through a token-bucket limiter per operation (Phase 2).
+- The job endpoint is protected by `CRON_SECRET` rather than a rate limiter; overlapping runs are refused by the `job_runs_one_running_idx` unique index, and stuck runs are failed after 30 minutes.
 - Supabase Auth rate limits are default; confirm in dashboard → open item L-1.
 
 ### HTTP headers / CORS / CSP
@@ -98,6 +103,8 @@ Last reviewed: 2026-12-04 (Phase 1).
 - **2026-12-04** RLS suite run live against the project: 12/12 pass (outsider sees nothing, owner cannot set server-only removal states, decisions are final, audit log cannot be deleted, synced tables are server-only, autonomous mode is stamped, anon is denied). The run rolled back.
 - **2026-12-04** Performance advisor flagged 11 unindexed foreign keys; fixed in `…_fk_indexes.sql`.
 - **2026-12-04** Web build scanned: no CDN URLs; the only secret-pattern matches are the app's own guard strings and a library constant, not keys.
+
+- **2026-12-05** Scheduled repricing job and pg_cron schedule (`…_reprice_schedule.sql`): security advisor 0 findings; performance advisor only INFO "unused index" (no traffic yet). RLS suite 18/18 pass live (new: recommendations server-only, trigger function not callable by users, job write pattern, no overlapping runs, scheduler is a no-op until configured, schedule present). Rolled back.
 
 ## 5. Standing practice
 - Every migration: `apply_migration` → `get_advisors` → RLS suite → update docs.

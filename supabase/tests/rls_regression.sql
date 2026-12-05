@@ -71,6 +71,17 @@ begin
     fails := fails || 'synced_tables_server_only ';
   exception when others then passes := passes || 'synced_tables_server_only ';
   end;
+  begin
+    insert into public.repricing_recommendations (org_id, listing_id, recommended_price_cents, reason)
+      select org_id, id, 999, 'test' from public.listings limit 1;
+    fails := fails || 'recommendations_server_only ';
+  exception when others then passes := passes || 'recommendations_server_only ';
+  end;
+  begin
+    perform private.trigger_reprice_job();
+    fails := fails || 'cron_trigger_not_callable ';
+  exception when others then passes := passes || 'cron_trigger_not_callable ';
+  end;
   update public.application_settings set operating_mode = 'autonomous' where org_id = v_org;
   select autonomous_authorized_by = v_owner and autonomous_authorized_at is not null into ok
     from public.application_settings where org_id = v_org;
@@ -85,6 +96,25 @@ begin
   exception when others then passes := passes || 'anon_denied ';
   end;
   execute 'reset role';
+
+  -- Server (service role) path used by the scheduled job: insert, de-duplicate, expire.
+  insert into public.repricing_recommendations (org_id, listing_id, status, recommended_price_cents, current_price_cents, reason, origin)
+    select org_id, id, 'pending', 1899, price_cents, 'match_featured_offer', 'system' from public.listings where org_id = v_org limit 1;
+  insert into public.repricing_recommendations (org_id, listing_id, status, recommended_price_cents, current_price_cents, reason, blocked_reason, origin)
+    select org_id, id, 'blocked', price_cents, price_cents, 'missing_cost', 'missing_cost', 'system' from public.listings where org_id = v_org limit 1;
+  update public.repricing_recommendations set status = 'expired' where org_id = v_org and origin = 'system' and status in ('pending', 'blocked');
+  get diagnostics n = row_count;
+  if n = 2 then passes := passes || 'job_write_pattern '; else fails := fails || 'job_write_pattern '; end if;
+  insert into public.job_runs (job_name, org_id) values ('reprice', v_org);
+  begin
+    insert into public.job_runs (job_name, org_id) values ('reprice', v_org);
+    fails := fails || 'job_no_overlap ';
+  exception when unique_violation then passes := passes || 'job_no_overlap ';
+  end;
+  select private.trigger_reprice_job() is null into ok;
+  if ok then passes := passes || 'cron_noop_until_configured '; else fails := fails || 'cron_noop_until_configured '; end if;
+  select count(*) = 1 into ok from cron.job where jobname = 'reprice-every-15-min' and schedule = '*/15 * * * *';
+  if ok then passes := passes || 'cron_scheduled '; else fails := fails || 'cron_scheduled '; end if;
 
   if fails = '' then
     raise exception 'RLS_SUITE PASS (rolled back): %', passes;
