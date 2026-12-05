@@ -200,6 +200,46 @@ input[type='file']:focus-visible { outline: 2px solid var(--app-primary); outlin
 .field { display: grid; gap: 6px; }
 .field-label { font-size: 13px; color: var(--app-muted); }
 .full { width: 100%; }
+/* Signed-out frame (Stitch login design) */
+.auth-frame { min-height: 100vh; display: flex; flex-direction: column; background: var(--app-bg); }
+.auth-topbar { position: sticky; top: 0; z-index: 3; border-bottom: 1px solid var(--app-border); background: color-mix(in srgb, var(--app-surface) 85%, transparent); backdrop-filter: blur(12px); }
+.auth-topbar-inner, .auth-bottom-inner { max-width: 1400px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.auth-topbar-inner { height: 56px; }
+.auth-topbar .brand { padding: 0; }
+.auth-topbar-actions { display: flex; align-items: center; gap: 8px; }
+.icon-button { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--app-muted); cursor: pointer; }
+.icon-button:hover { background: var(--app-surface-container); color: var(--app-on-surface); }
+.icon-button:focus-visible, .text-link:focus-visible, .pill-button:focus-visible, .footer-link:focus-visible, .brand:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }
+.auth-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 48px 16px; outline: none; min-width: 0; }
+.auth-bottom { border-top: 1px solid var(--app-border); background: color-mix(in srgb, var(--app-surface) 60%, transparent); padding: 16px 0; }
+.auth-bottom-inner { flex-wrap: wrap; }
+.footer-link { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 8px; border-radius: 999px; color: var(--app-muted); font-size: 13px; text-decoration: none; }
+.footer-link:hover { background: var(--app-surface-container); color: var(--app-on-surface); }
+.footer-link mat-icon { font-size: 16px; width: 16px; height: 16px; }
+.signin-card { box-sizing: border-box; min-width: 0; width: min(420px, 100%); background: var(--app-surface); border: 1px solid var(--app-border); border-radius: var(--app-radius); padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+.signin-head h1 { margin: 0 0 6px; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.25px; }
+.signin-head p { margin: 0; }
+.signin-card > h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; }
+.signin-form { display: flex; flex-direction: column; gap: 20px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 14px; font-weight: 500; color: var(--app-on-surface); }
+.field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.field input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--app-border); border-radius: 10px; background: var(--app-surface); color: var(--app-on-surface); font: inherit; font-size: 15px; transition: border-color 120ms ease; }
+.field input:hover { border-color: var(--app-muted); }
+.field input:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 1px; border-color: var(--app-primary); }
+.field input[aria-invalid='true'] { border-color: var(--app-danger); }
+.password-wrap { position: relative; display: flex; align-items: center; }
+.password-wrap input { padding-right: 46px; }
+.password-wrap .reveal { position: absolute; right: 4px; }
+.text-link { min-height: 24px; padding: 0 2px; border: 0; background: none; color: var(--app-primary); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: 4px; }
+.text-link:hover { text-decoration: underline; }
+.text-link.center { align-self: center; }
+.pill-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 20px; border: 0; border-radius: 999px; background: var(--app-primary); color: var(--app-on-primary); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.pill-button:hover:not(:disabled) { opacity: 0.94; }
+.pill-button:disabled { opacity: 0.55; cursor: not-allowed; }
+.pill-button mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.signin-card .qr { align-self: center; border-radius: 8px; background: #fff; padding: 8px; }
+@media (max-width: 480px) { .signin-card { padding: 24px 20px; } .auth-topbar-inner, .auth-bottom-inner { padding: 0 16px; } .auth-topbar .env-chip { display: none; } }
 .auth-page { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
 .auth-card { width: min(420px, 100%); padding: 28px; border-radius: 18px !important; }
 .auth-card h1 { margin: 0 0 4px; font-size: 24px; font-weight: 650; }

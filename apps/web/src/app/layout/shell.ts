@@ -57,7 +57,7 @@ import { IdleWarningDialog } from './idle-warning-dialog';
             }
           </span>
           @if (config.environmentLabel) {
-            <span class="env-chip">{{ config.environmentLabel }} · simulated data</span>
+            <span class="env-chip">{{ config.environmentLabel }}</span>
           }
           <span class="spacer"></span>
           <button mat-icon-button (click)="theme.cycle()" [matTooltip]="themeLabel()" [attr.aria-label]="themeLabel()">
