@@ -38,7 +38,7 @@ const config = {
   supabaseUrl: url,
   supabasePublishableKey: key,
   idleSignOutMinutes: Number(env.IDLE_SIGN_OUT_MINUTES ?? 30),
-  environmentLabel: env.ENVIRONMENT_LABEL ?? (env.NODE_ENV === 'production' ? '' : 'Development'),
+  environmentLabel: env.ENVIRONMENT_LABEL ?? (env.NODE_ENV === 'production' ? '' : 'Development · simulated data'),
 };
 writeFileSync(resolve(here, '../public/config.json'), JSON.stringify(config, null, 2) + '\n');
 console.log('write-config: wrote public/config.json');

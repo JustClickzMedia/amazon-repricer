@@ -1,45 +1,42 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { DomSanitizer, type SafeUrl } from '@angular/platform-browser';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../core/auth.service';
+import { AuthLayout } from '../layout/auth-layout';
 
 /** Two-step verification is required for every account (owner/admin standard). */
 @Component({
   selector: 'app-two-step',
-  imports: [RouterLink, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [FormsModule, AuthLayout],
   template: `
-    <main id="main-content" class="auth-page">
-      <mat-card class="auth-card">
+    <app-auth-layout>
+      <section class="signin-card" aria-labelledby="twostep-heading">
         @if (auth.mfa() === 'needs_enrollment') {
-          <h1>Set up two-step sign-in</h1>
+          <h1 id="twostep-heading">Set up two-step sign-in</h1>
           <p class="muted">Scan this code with an authenticator app (Google Authenticator, 1Password, Authy), then enter the 6-digit code.</p>
           @if (qr()) {
             <img class="qr" [src]="qr()" alt="QR code for your authenticator app" width="200" height="200" />
             <p class="muted small">Can't scan? Enter this key: <code>{{ secret() }}</code></p>
           }
         } @else {
-          <h1>Enter your code</h1>
+          <h1 id="twostep-heading">Enter your code</h1>
           <p class="muted">Open your authenticator app and enter the 6-digit code.</p>
         }
-        <form (ngSubmit)="verify()">
-          <mat-form-field appearance="outline">
-            <mat-label>6-digit code</mat-label>
-            <input matInput name="code" [(ngModel)]="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
-          </mat-form-field>
+        <form class="signin-form" (ngSubmit)="verify()">
+          <div class="field">
+            <label for="code">6-digit code</label>
+            <input id="code" name="code" [(ngModel)]="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required
+              [attr.aria-invalid]="!!error() || null" [attr.aria-describedby]="error() ? 'code-error' : null" />
+          </div>
           @if (error()) {
-            <p class="error" role="alert">{{ error() }}</p>
+            <p id="code-error" class="error" role="alert">{{ error() }}</p>
           }
-          <button mat-flat-button type="submit" [disabled]="busy() || code.length !== 6">Verify</button>
-          <button mat-button type="button" (click)="auth.signOut()">Use a different account</button>
+          <button type="submit" class="pill-button" [disabled]="busy() || code.length !== 6">Verify</button>
+          <button type="button" class="text-link center" (click)="auth.signOut()">Use a different account</button>
         </form>
-        <p class="auth-footer"><a routerLink="/accessibility">Accessibility</a></p>
-      </mat-card>
-    </main>
+      </section>
+    </app-auth-layout>
   `,
 })
 export class TwoStepPage implements OnInit {
