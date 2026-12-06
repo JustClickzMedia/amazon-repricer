@@ -42,6 +42,9 @@ Product Listing · Pricing · Amazon Fulfillment · Selling Partner Insights · 
 ## Credentials handling
 Never in the repo, browser, logs or AI prompts. Server env vars: `SPAPI_LWA_CLIENT_ID`, `SPAPI_LWA_CLIENT_SECRET`, `SPAPI_LWA_REFRESH_TOKEN`, `SPAPI_LWA_SECRET_ROTATE_BY`. Live writes additionally require `SPAPI_LIVE_WRITES_ENABLED=true`.
 
+## APPROVED 2026-12-06
+Amazon (dev-reg-vetting@amazon.com, Sun Dec 6, 1:50 PM ET): "Your request for access to SP-API has been APPROVED", with global marketplace access for the requested roles. Next: register the private app client, self-authorize, and store the credentials (see the owner steps in PROJECT_STATUS).
+
 ## Rejection 2026-12-03 and resubmission (2026-12-06)
 Amazon (dev-reg-vetting@amazon.com, Dec 3) found the profile not eligible. Two Data Protection Policy questions were the only ones flagged:
 1. *Does your organization implement the following network security controls: firewalls, IDS/IPS, anti-virus/anti-malware and network segmentation?*
