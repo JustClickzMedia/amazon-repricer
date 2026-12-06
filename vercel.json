@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm ci",
+  "installCommand": "npm ci --include=dev",
   "buildCommand": "npm run build -w packages/core && npm run build -w apps/web",
   "outputDirectory": "apps/web/dist/web/browser",
   "rewrites": [{ "source": "/((?!config\\.json|.*\\..*).*)", "destination": "/index.html" }],
