@@ -71,12 +71,26 @@ Access to Amazon Information is granted only to people whose job requires it, at
 - **Reviews:** quarterly and whenever someone's job changes; unused or excessive access is removed.
 - **Departure:** access is removed within 24 hours of someone leaving or no longer needing it, and any secret they could have seen is rotated.
 
-## 4. Credentials
-- LWA client secret: rotated every 180 days, and immediately if exposure is suspected.
-- No shared accounts.
-- Secrets are never sent by email or chat.
+## 4. Passwords and credentials
+- **Password requirements:** every password that protects Amazon Information or the systems holding it is at least 12 characters long and includes a special character. This covers:
+  - the application
+  - Seller Central
+  - Supabase, Vercel, GitHub and AWS
+  - administrator devices
+
+  The application enforces this in Supabase Auth (minimum length 12; lower-case, upper-case, digits and symbols required).
+- **MFA:** required on every account above.
+- **Expiry and rotation:** passwords expire after 365 days at most, and are changed at least once a year (each January, tracked in the owner's calendar). They are also changed immediately if compromise is suspected.
+- **Password managers:** passwords are generated and stored in a password manager, never reused, and never shared.
+- **Secrets:** the LWA client secret is rotated every 180 days, and immediately if exposure is suspected. Secrets are stored only in encrypted server-side environment storage and the password manager. They are never put in source code, public repositories, email or chat, and never hard-coded.
 
 ## 5. Incident response
+**Roles:**
+- **Incident lead and Amazon contact:** Kenneth Elliott. He decides containment, notifies Amazon and approves recovery.
+- **Hosting providers (Vercel, Supabase):** contacted for logs and support.
+
+**Review:** this plan is reviewed every 6 months.
+
 If a security incident involving Amazon Information is suspected:
 1. Contain it: emergency stop, revoke and rotate credentials, block the access path.
 2. Notify Amazon at security@amazon.com within 24 hours of detection.
