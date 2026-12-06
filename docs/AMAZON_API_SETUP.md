@@ -70,9 +70,11 @@ Roles are enforced in the database with row-level security on every table and ow
 
 ### Owner checklist before submitting (each makes a statement above true)
 - [ ] **Vercel:** turn on two-factor authentication (Account Settings → Authentication). Vercel has been prompting for this.
-- [ ] **Supabase, GitHub, AWS and Amazon Seller Central:** confirm 2FA/MFA is on.
-- [ ] **Supabase → Authentication → Sign In / Providers:** turn off "Allow new users to sign up". Do this after creating your own user.
-- [ ] **Supabase → Project Settings → Database:** turn on **Enforce SSL**, and add **Network Restrictions**. Allow only your own IP, or none if you don't connect directly; the app is not affected.
+- [ ] **Supabase account MFA** (Account → Security → Set up MFA): not set up as of 2026-12-06.
+- [ ] **GitHub, AWS and Amazon Seller Central:** confirm 2FA/MFA is on.
+- [x] **Supabase sign-ups off** (2026-12-06). Create users from Authentication → Users → Add user.
+- [x] **Supabase password policy** (2026-12-06): minimum 12, lower/upper/digits/symbols required, leaked-password protection, secure password change, current password required.
+- [x] **Supabase database** (2026-12-06): Enforce SSL on; network restrictions "Restrict all access" (no direct Postgres access from the internet; the app's HTTPS APIs are unaffected); connection and disconnection logging on.
 - [ ] **Your computer(s):**
   - Windows Security shows Virus & threat protection **on** and Firewall **on**, with BitLocker on (or on a Mac: FileVault on, Firewall on).
   - Automatic updates are on.
