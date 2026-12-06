@@ -109,6 +109,8 @@ Last reviewed: 2026-12-04 (Phase 1).
 
 - **2026-12-05** Production site (www.repriceright.com) rendered unstyled: Angular's critical-CSS inlining loads the global stylesheet as `media="print"` and switches it on with an inline script, which our CSP (`script-src 'self'`) correctly blocks. Fixed by turning off `inlineCritical` in `apps/web/angular.json` (the stylesheet is now a normal `<link>`), not by loosening the CSP. The a11y scan now serves pages with the production CSP from `vercel.json` and fails on any CSP violation or an unapplied global stylesheet; it reproduced the bug before the fix and passes after.
 
+- **2026-12-06** SP-API developer profile rejected (Dec 3) on two Data Protection Policy questions: network security controls (firewalls, IDS/IPS, anti-malware, segmentation) and access restricted by job duties. Wrote `docs/INFORMATION_SECURITY_POLICY.md` and revised answers (`docs/AMAZON_API_SETUP.md`). Owner must enable before resubmitting: Vercel 2FA, sign-ups off, Supabase SSL enforcement and network restrictions, and device firewall/anti-malware/disk encryption checks. New standing rule: AI and development tools never get production Amazon data.
+
 ## 5. Standing practice
 - Every migration: `apply_migration` → `get_advisors` → RLS suite → update docs.
 - After any AI-generated UI change, run the self-hosting audit: "Host all fonts, icon libraries, scripts and stylesheets locally… list anything else that still sends visitors' data to a third party before consent." Log findings here.
