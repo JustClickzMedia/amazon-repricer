@@ -21,6 +21,8 @@ export class ThemeService {
     effect(() => {
       const choice = this.choice();
       document.documentElement.style.colorScheme = choice === 'system' ? 'light dark' : choice;
+      // Lets CSS swap theme-specific images (the logo) for a manual choice as well as "system".
+      document.documentElement.dataset['theme'] = choice;
       try {
         localStorage.setItem(KEY, choice);
       } catch {

@@ -200,6 +200,17 @@ input[type='file']:focus-visible { outline: 2px solid var(--app-primary); outlin
 .field { display: grid; gap: 6px; }
 .field-label { font-size: 13px; color: var(--app-muted); }
 .full { width: 100%; }
+/* RepriceRight logo: show the version that suits the active theme */
+.brand-logo { display: block; width: auto; max-width: 100%; }
+.brand-logo.logo-dark { display: none; }
+html[data-theme='dark'] .brand-logo.logo-light { display: none; }
+html[data-theme='dark'] .brand-logo.logo-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .brand-logo.logo-light { display: none; }
+  html:not([data-theme='light']) .brand-logo.logo-dark { display: block; }
+}
+.brand:has(.brand-logo) { padding-block: 4px; }
+
 /* Signed-out frame (Stitch login design) */
 .auth-frame { min-height: 100vh; display: flex; flex-direction: column; background: var(--app-bg); }
 .auth-topbar { position: sticky; top: 0; z-index: 3; border-bottom: 1px solid var(--app-border); background: color-mix(in srgb, var(--app-surface) 85%, transparent); backdrop-filter: blur(12px); }

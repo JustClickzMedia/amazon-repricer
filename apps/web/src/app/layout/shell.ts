@@ -14,12 +14,14 @@ import { AuthService } from '../core/auth.service';
 import { DataService } from '../core/data.service';
 import { LabelPipe } from '../core/format';
 import { NAV_ITEMS } from '../core/nav';
+import { BrandLogo } from './brand-logo';
 import { ThemeService } from '../core/theme.service';
 import { IdleWarningDialog } from './idle-warning-dialog';
 
 @Component({
   selector: 'app-shell',
   imports: [
+    BrandLogo,
     RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatToolbarModule,
     MatIconModule, MatButtonModule, MatTooltipModule, LabelPipe,
   ],
@@ -28,8 +30,7 @@ import { IdleWarningDialog } from './idle-warning-dialog';
       <mat-sidenav #nav [mode]="isMobile() ? 'over' : 'side'" [opened]="!isMobile()" class="shell-nav">
         <div class="nav-top">
           <a class="brand" routerLink="/dashboard" (click)="isMobile() && nav.close()">
-            <span class="brand-mark" aria-hidden="true"><mat-icon>sell</mat-icon></span>
-            <span>Repricer</span>
+            <app-brand-logo [height]="48" />
           </a>
           <nav aria-label="Main" class="nav-list">
             @for (item of navItems; track item.path) {
