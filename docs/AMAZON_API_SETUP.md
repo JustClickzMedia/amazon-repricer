@@ -41,3 +41,40 @@ Product Listing · Pricing · Amazon Fulfillment · Selling Partner Insights · 
 
 ## Credentials handling
 Never in the repo, browser, logs or AI prompts. Server env vars: `SPAPI_LWA_CLIENT_ID`, `SPAPI_LWA_CLIENT_SECRET`, `SPAPI_LWA_REFRESH_TOKEN`, `SPAPI_LWA_SECRET_ROTATE_BY`. Live writes additionally require `SPAPI_LIVE_WRITES_ENABLED=true`.
+
+## Rejection 2026-12-03 and resubmission (2026-12-06)
+Amazon (dev-reg-vetting@amazon.com, Dec 3) found the profile not eligible. Two Data Protection Policy questions were the only ones flagged:
+1. *Does your organization implement the following network security controls: firewalls, IDS/IPS, anti-virus/anti-malware and network segmentation?*
+2. *Does your organization restrict access to Amazon Information based on users' job duties or business functions?*
+
+The earlier answers covered only "API calls come from server-side functions" and "a single administrator account", so they did not address each named control or job-based access. Amazon requires a **new case**: update the Developer Profile at https://sellercentral.amazon.com/developer/register and resubmit. Do not reopen the old case.
+
+Both answers below are backed by `docs/INFORMATION_SECURITY_POLICY.md`. Every statement must be true on the day of submission; see the owner checklist.
+
+### Answer 1: network security controls (Yes)
+Yes. Elliottz LLC implements all four controls, documented in our written Information Security Policy (v1.0, 2026-12-06):
+
+1. **Firewalls.** All application traffic passes through the Vercel Firewall (DDoS mitigation and web application firewall) and is served over HTTPS only (TLS 1.2+, HSTS). The database (Supabase on AWS) enforces SSL, and direct database connections are restricted to approved IP addresses. Administrator computers run the operating-system firewall behind a router firewall with no inbound ports open.
+2. **IDS/IPS.** Network intrusion detection and prevention is provided by our hosting providers' managed services: Vercel edge firewall and DDoS protection, and Supabase's AWS-hosted infrastructure. At the application level we keep an append-only audit log of every price change, setting change and admin action, and monitor authentication logs and request and error logs. These are reviewed weekly and on any alert. Sign-in is rate-limited, and an emergency stop halts all Amazon API writes.
+3. **Anti-virus / anti-malware.** Every administrator device runs Microsoft Defender (or macOS XProtect and Gatekeeper) with real-time protection and automatic updates, plus automatic OS updates, full-disk encryption and screen lock. Code dependencies are scanned automatically (Dependabot), every commit is scanned for secrets, and we deploy only from a reviewed branch.
+4. **Network segmentation.** Production Amazon data is in a dedicated database used only for this application, separate from development and from our other businesses. Development and tests use simulated data only. SP-API credentials and calls exist only in server-side functions, never in the browser, code, logs or AI tools. The browser holds only a restricted public key, and every row is filtered by row-level security. Admin consoles are separate accounts protected by MFA.
+
+### Answer 2: access restricted by job duties (Yes)
+Yes. Access to Amazon Information is granted on a least-privilege, need-to-know basis according to job function, under our written access control policy:
+
+- **Owner/operator** (pricing and inventory decisions): the only role that can change settings, approve inventory removals, authorize automated pricing or access credentials. Today the owner is the only person with any access.
+- **Viewer** (read-only) and **admin** (operational changes, no owner-only actions): roles for any assistant or analyst, assigned only as their job requires. These roles have no access to hosting consoles, credentials or the database directly.
+- **Developers and AI development tools:** work only with simulated data. They have no access to production Amazon Information or SP-API credentials.
+
+Roles are enforced in the database with row-level security on every table and owner-only guard triggers, and are tested by an automated role-by-table regression suite. All accounts use multi-factor authentication. Sessions end after 30 minutes of inactivity. Public sign-up is disabled; access is by invitation with a pre-assigned role. Access is reviewed quarterly and when a job changes, removed within 24 hours when no longer needed, and credentials are rotated when anyone with access leaves. The LWA secret is rotated every 180 days.
+
+### Owner checklist before submitting (each makes a statement above true)
+- [ ] **Vercel:** turn on two-factor authentication (Account Settings → Authentication). Vercel has been prompting for this.
+- [ ] **Supabase, GitHub, AWS and Amazon Seller Central:** confirm 2FA/MFA is on.
+- [ ] **Supabase → Authentication → Sign In / Providers:** turn off "Allow new users to sign up". Do this after creating your own user.
+- [ ] **Supabase → Project Settings → Database:** turn on **Enforce SSL**, and add **Network Restrictions**. Allow only your own IP, or none if you don't connect directly; the app is not affected.
+- [ ] **Your computer(s):**
+  - Windows Security shows Virus & threat protection **on** and Firewall **on**, with BitLocker on (or on a Mac: FileVault on, Firewall on).
+  - Automatic updates are on.
+  - The screen locks after inactivity.
+- [ ] **AI development tools:** once real Amazon data is synced, keep them on non-production data only. Disconnect the Supabase connector from the production project, or use a separate development project.
